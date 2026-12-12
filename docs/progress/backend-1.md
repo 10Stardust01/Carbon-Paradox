@@ -46,3 +46,8 @@ Python 3.12, OR-Tools 9.14.6206, 32 tests passed. Full five-policy replay and 13
 ## Retrospective settlement increment
 - GitHub Actions run 48958383445 passed all 42 tests (Python 3.12). Added immutable CompletedExecution and RetrospectiveGrid evidence boundary and independent settle function. Scoring requires matching epoch, identical verified cohort, validated output, mature actual labels, compatible energy boundary and explicit additional cost. Keeps negative savings and deadline misses, reports pending or unscored rather than substituting forecasts. Baseline remains modeled counterfactual. NESO retrospective parsing is separate from forecasts.
 - Five new settlement tests; CI pending. Next: energy sensitivity guard and final callable integration/handoff checks. Real worker attestations, meter availability, raw label persistence and controller dispatch remain Backend 2 dependencies.
+
+
+## Energy uncertainty and live guard increment
+- Added optional per-profile energy bounds and a second independent gain check using conservative reference-low, alternative-high energy and explicit overhead upper bound. Unchanged placements cancel. plan_with_archive requires bounds by default; direct nominal guard remains available for controlled replay. Failed robustness checks return reference with evidence/reason, not a green decision. These are assumptions supplied by profiles, not calibrated confidence bounds.
+- Added four bound checks and a real November-vintage archive matching test; CI pending. Benchmark CSV remains the original frozen nominal-energy experiment; no changed scientific result is claimed. Next: controller handoff example and full CI review.

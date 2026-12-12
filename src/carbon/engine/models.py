@@ -36,6 +36,9 @@ class Profile:
     energy_kwh: float | None = None
     # Controller must prefilter profiles for input identity/locality; empty means all.
     job_ids: tuple[str, ...] = ()
+    # Optional explicit per-run energy bounds, in the same boundary as energy_kwh.
+    energy_low_kwh: float | None = None
+    energy_high_kwh: float | None = None
 
 @dataclass(frozen=True, slots=True)
 class Placement:

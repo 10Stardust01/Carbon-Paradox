@@ -61,14 +61,28 @@ class LiveGridTests(unittest.TestCase):
     def test_guarded_live_planning(self):
         r=PlannerRequest('e',1,'live',NOW,'GB',
             (Job('a','wf',NOW,NOW+3*STEP,('m',)),),
-            (Worker('w','GB',1,128),),(Profile('w','m','v',STEP,1,128,1),),
+            (Worker('w','GB',1,128),),(Profile('w','m','v',STEP,1,128,1,energy_low_kwh=.95,energy_high_kwh=1.05),),
             policy='guarded')
         c=ArchiveCalibration(tuple(vector(i) for i in range(1,11)),
                              tuple(vector(i) for i in range(30,50)))
-        out=plan_with_archive(r,signal(),c,change_cost_g=D(10),step_ms=STEP)
+        out=plan_with_archive(r,signal(),c,change_cost_g=D(10),change_cost_upper_g=D(12),step_ms=STEP)
         self.assertTrue(out.guard.authorized)
+        self.assertTrue(out.robustness.passed)
         self.assertGreater(out.planner.selected_plan[0].start_ms,NOW)
         self.assertEqual(plan_with_archive(r,signal(),None).reason,'NO_MATCHED_CALIBRATION')
+
+    def test_real_november_vintage_matches_archive(self):
+        from carbon.grid.history import observations
+        c=ArchiveCalibration.load(Path('docs/experiments/data'))
+        obs,forecast,_,_=next(observations(Path('docs/experiments/data'),'11'))
+        received=obs*1000
+        start=((received+STEP-1)//STEP)*STEP
+        s=Forecast('GB','neso-national:archive-fixture',received,tuple(
+            GridSlot(start+i*STEP,start+(i+1)*STEP,D(v)) for i,v in enumerate(forecast)))
+        m=c.match(s,start)
+        self.assertIsNotNone(m)
+        self.assertGreaterEqual(len(m.authorization),20)
+        self.assertTrue(all(e.matured_ms<start for e in m.proposal+m.authorization))
 
     def test_actual_archive_load(self):
         c=ArchiveCalibration.load(Path('docs/experiments/data'))
