@@ -389,7 +389,7 @@ export default function SchedulingStudioPage() {
                           }}
                         >
                           <td>
-                            <div className="cell-strong">{job?.key ?? jobId}</div>
+                            <div className="cell-strong">{job?.display_name ?? job?.key ?? jobId}</div>
                             <div className="sub-mono mono">
                               {job ? `${job.priority} · ${job.state}` : jobId}
                               {shifted && " · shifted"}

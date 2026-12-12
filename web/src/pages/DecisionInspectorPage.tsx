@@ -65,7 +65,7 @@ export default function DecisionInspectorPage() {
           <div className="actions">
             {selectedJob && (
               <button type="button" className="btn-ghost-xs" onClick={() => setSelected(null)}>
-                Clear selected task ({selectedJob.key})
+                Clear selected task ({(selectedJob.display_name ?? selectedJob.key)})
               </button>
             )}
             <Link to="/scheduling" className="btn-outline-link">
@@ -112,7 +112,7 @@ export default function DecisionInspectorPage() {
         {selectedJob && (
           <div className="selected-task-banner" role="status">
             <span>
-              Focused Task: <strong>{selectedJob.key}</strong>{" "}
+              Focused Task: <strong>{(selectedJob.display_name ?? selectedJob.key)}</strong>{" "}
               <span className="mono muted-sm">({selectedJob.job_id})</span> ·{" "}
               <span className={`pill state-${selectedJob.state}`}>{selectedJob.state}</span> ·{" "}
               <span className={`prio-badge prio-${selectedJob.priority}`}>{selectedJob.priority}</span>
@@ -175,7 +175,7 @@ export default function DecisionInspectorPage() {
                 {placementStats.unplacedActive.length > 0
                   ? `${placementStats.unplacedActive.length} unplaced active task(s): ${placementStats.unplacedActive
                       .slice(0, 3)
-                      .map((j) => j.key)
+                      .map((j) => j.display_name ?? j.key)
                       .join(", ")}${placementStats.unplacedActive.length > 3 ? "…" : ""}`
                   : "No active tasks unplaced"}
                 {placementStats.threatened > 0 ? ` · ${placementStats.threatened} threatened` : ""}

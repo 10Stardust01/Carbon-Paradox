@@ -75,6 +75,10 @@ with sync_playwright() as p:
     assert any(j.get('display_name')=='browser-followup' and j.get('energy_kwh')==.7 for j in s['jobs'])
     expect(dialog).not_to_be_visible()
     expect(page.get_by_text('Browser pipeline',exact=True).first).to_be_visible()
+    for path in ('/dashboard','/scheduling','/decisions'):
+        page.goto(BASE+path,wait_until='domcontentloaded')
+        expect(page.get_by_text('browser-check',exact=True).first).to_be_visible(timeout=30000)
+    page.goto(BASE+'/workloads',wait_until='domcontentloaded')
     row=page.get_by_role('row').filter(has_text='browser-check')
     row.get_by_role('button',name='Cancel',exact=True).click()
     with page.expect_response(lambda r:'/api/control' in r.url and r.request.method=='POST',timeout=90000) as cancelled:

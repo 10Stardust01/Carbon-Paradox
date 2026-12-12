@@ -194,7 +194,7 @@ export default function ForecastChart({
   const xTicks = points.filter((_, i) => i % tickStep === 0);
 
   const placements = decision?.selected_plan ?? [];
-  const name = (id: string) => jobs.find((j) => j.job_id === id)?.key ?? id;
+  const name = (id: string) => { const job=jobs.find(j=>j.job_id===id); return job?.display_name ?? job?.key ?? id; };
 
   const hovered = hoverIdx !== null ? points[hoverIdx] ?? null : null;
   const hoveredJobs = hovered

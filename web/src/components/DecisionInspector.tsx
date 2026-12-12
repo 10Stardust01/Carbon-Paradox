@@ -272,7 +272,7 @@ export default function DecisionInspector({
 
   const jobMap = useMemo(() => new Map(jobs.map((j) => [j.job_id, j])), [jobs]);
   const workerName = (id: string) => workers.find((w) => w.worker_id === id)?.name ?? id;
-  const jobLabel = (id: string) => jobMap.get(id)?.key ?? id;
+  const jobLabel = (id: string) => { const job=jobMap.get(id); return job?.display_name ?? job?.key ?? id; };
 
   const analysis = useMemo(() => (decision ? analyzeDecision(decision) : null), [decision]);
 

@@ -364,7 +364,7 @@ export default function GridIntelligencePage() {
                     }}
                   >
                     <div className="window-card-top">
-                      <strong>{job?.key ?? placement.job_id}</strong>
+                      <strong>{job?.display_name ?? job?.key ?? placement.job_id}</strong>
                       <span className="pill subtle">{worker?.name ?? placement.worker_id}</span>
                     </div>
                     <div className="window-card-meta">
@@ -497,7 +497,7 @@ export default function GridIntelligencePage() {
                                 const j = jobById.get(p.job_id);
                                 return (
                                   <span key={p.job_id} className="pill state-reserved">
-                                    {j?.key ?? p.job_id}
+                                    {j?.display_name ?? j?.key ?? p.job_id}
                                   </span>
                                 );
                               })}

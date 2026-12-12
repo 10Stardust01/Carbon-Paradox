@@ -211,9 +211,9 @@ export default function Timeline({
                     <div
                       className="bar-reference"
                       style={{ left: `${refLeft}%`, width: `${refWidth}%` }}
-                      title={`Reference placement for ${selectedJob.key}: ${fmtTime(refOnWorker.start_ms)}–${fmtTime(refOnWorker.end_ms)}${refOnWorker.reference_emissions_g != null ? ` (${refOnWorker.reference_emissions_g} gCO₂)` : ""}`}
+                      title={`Reference placement for ${(selectedJob.display_name ?? selectedJob.key)}: ${fmtTime(refOnWorker.start_ms)}–${fmtTime(refOnWorker.end_ms)}${refOnWorker.reference_emissions_g != null ? ` (${refOnWorker.reference_emissions_g} gCO₂)` : ""}`}
                     >
-                      <span>Ref: {selectedJob.key}</span>
+                      <span>Ref: {(selectedJob.display_name ?? selectedJob.key)}</span>
                     </div>
                   )}
 
@@ -224,7 +224,7 @@ export default function Timeline({
                     const width = Math.max(1.5, right - left);
                     const isSelected = selected === i.job_id;
                     const state = job?.state ?? "reserved";
-                    const label = job?.key ?? i.job_id;
+                    const label = job?.display_name ?? job?.key ?? i.job_id;
                     const topPx = refOffset + 4 + lane * 26;
 
                     return (
@@ -258,7 +258,7 @@ export default function Timeline({
             <>
               <div className="tl-detail-head">
                 <div className="tl-detail-title">
-                  <strong>{selectedJob.key}</strong>
+                  <strong>{(selectedJob.display_name ?? selectedJob.key)}</strong>
                   <span className={`pill state-${selectedJob.state}`}>{selectedJob.state}</span>
                   <span className={`prio-badge prio-${selectedJob.priority}`}>{selectedJob.priority}</span>
                 </div>
@@ -306,7 +306,7 @@ export default function Timeline({
           ) : (
             <div className="tl-detail-head">
               <div className="tl-detail-title">
-                <strong>{selectedJob.key}</strong>
+                <strong>{(selectedJob.display_name ?? selectedJob.key)}</strong>
                 <span className={`pill state-${selectedJob.state}`}>{selectedJob.state}</span>
               </div>
               <span className="muted-cell">
@@ -331,7 +331,7 @@ export default function Timeline({
                 className={`pill infeasible clickable-pill ${selected === id ? "selected" : ""}`}
                 onClick={() => onSelect?.(id)}
               >
-                {job?.key ?? id}
+                {job?.display_name ?? job?.key ?? id}
               </button>
             );
           })}
