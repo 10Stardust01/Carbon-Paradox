@@ -6,6 +6,9 @@ from hashlib import sha256
 import json
 from time import time_ns
 from urllib.request import Request, urlopen
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from carbon.evidence.settlement import RetrospectiveGrid
 from carbon.grid.forecast import Forecast, GridSlot
 
 STEP_MS = 1800000
@@ -111,3 +114,32 @@ def normalize_retrospective(raw: bytes, observed_ms: int, source_url: str):
         return RetrospectiveGrid('GB',f'{source_url}#{observed_ms}:{digest}',tuple(slots))
     except (ValueError,TypeError,KeyError,AttributeError,ArithmeticError,OverflowError) as exc:
         raise GridFetchError('malformed retrospective payload') from exc
+
+
+@dataclass(frozen=True, slots=True)
+class CapturedRetrospective:
+    grid: 'RetrospectiveGrid'
+    source_url: str
+    body_sha256: str
+    raw: bytes
+
+
+def fetch_retrospective(anchor_ms: int | None = None, *, timeout_s: float = 8.0) -> CapturedRetrospective:
+    """Fetch the 24-hour past window ending at an explicit aligned anchor."""
+    if not 0 < timeout_s <= 30:
+        raise ValueError('invalid timeout')
+    now=time_ns()//1000000
+    anchor=(now//STEP_MS)*STEP_MS if anchor_ms is None else anchor_ms
+    if anchor%STEP_MS or anchor>now:
+        raise ValueError('anchor must be an elapsed half-hour boundary')
+    stamp=datetime.fromtimestamp(anchor/1000,timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
+    url=f'{HOST}/intensity/{stamp}/pt24h'
+    try:
+        req=Request(url,headers={'Accept':'application/json','User-Agent':'Carbon-Paradox/1.0'})
+        with urlopen(req,timeout=timeout_s) as response:
+            raw=response.read(MAX_BODY+1)
+        received=time_ns()//1000000
+    except (OSError,ValueError) as exc:
+        raise GridFetchError('NESO retrospective request unavailable') from exc
+    grid=normalize_retrospective(raw,received,url)
+    return CapturedRetrospective(grid,url,sha256(raw).hexdigest(),raw)

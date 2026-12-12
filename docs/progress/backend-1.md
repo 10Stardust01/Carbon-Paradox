@@ -51,3 +51,8 @@ Python 3.12, OR-Tools 9.14.6206, 32 tests passed. Full five-policy replay and 13
 ## Energy uncertainty and live guard increment
 - Added optional per-profile energy bounds and a second independent gain check using conservative reference-low, alternative-high energy and explicit overhead upper bound. Unchanged placements cancel. plan_with_archive requires bounds by default; direct nominal guard remains available for controlled replay. Failed robustness checks return reference with evidence/reason, not a green decision. These are assumptions supplied by profiles, not calibrated confidence bounds.
 - Added four bound checks and a real November-vintage archive matching test; CI pending. Benchmark CSV remains the original frozen nominal-energy experiment; no changed scientific result is claimed. Next: controller handoff example and full CI review.
+
+
+## Feedback and trace accounting increment
+- Prior settlement run 48958541801: 47 tests passed. Energy uncertainty run 48958705945: 52 tests passed, including real November-vintage match and energy bound rejection. Added explicit past-24h actual adapter, conversion of immutable live forecast plus mature retrospective slots into new partial residual vectors, chronological refresh with explicit cutoffs, and optional piecewise actual-energy trace reconciliation. Does not auto-tune risk thresholds or mix future labels. Controller still must persist captures and attest measurements/output identity.
+- Three additional feedback/trace tests, new CI pending. Next: full replay regression and end-to-end scheduler boundary example; publish stable workstream handoff.

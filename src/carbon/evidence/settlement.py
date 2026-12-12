@@ -36,6 +36,13 @@ class RetrospectiveGrid:
 
 
 @dataclass(frozen=True, slots=True)
+class EnergySlice:
+    start_ms: int
+    end_ms: int
+    energy_kwh: Decimal
+
+
+@dataclass(frozen=True, slots=True)
 class CompletedExecution:
     job_id: str
     worker_id: str
@@ -46,6 +53,7 @@ class CompletedExecution:
     energy_kwh: Decimal | None
     energy_method: Literal['wall_meter','device_counter','modeled','unknown']
     energy_boundary: str
+    trace: tuple[EnergySlice, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,6 +73,7 @@ class Settlement:
     baseline_method: str = 'counterfactual_profile'
     additional_cost_method: str | None = None
     attribution: str = 'average_grid_retrospective'
+    execution_energy_distribution: str | None = None
 
 
 def _integrate(grid, start, end, energy):
@@ -133,6 +142,12 @@ def settle(request: PlannerRequest, decision: PlannerResponse,
            or e.energy_kwh is None or not e.energy_kwh.is_finite() or e.energy_kwh<0
            for e in executions):
         return stop('unscored','EXECUTION_ENERGY_UNKNOWN',misses)
+    for e in executions:
+        if e.trace and (e.trace[0].start_ms!=e.start_ms or e.trace[-1].end_ms!=e.end_ms
+                or any(x.start_ms>=x.end_ms or not x.energy_kwh.is_finite() or x.energy_kwh<0 for x in e.trace)
+                or any(a.end_ms!=b.start_ms for a,b in zip(e.trace,e.trace[1:]))
+                or sum((x.energy_kwh for x in e.trace),Decimal(0))!=e.energy_kwh):
+            return stop('unscored','ENERGY_TRACE_MISMATCH',misses)
     if (additional_g is None or not additional_g.is_finite() or additional_g<0
             or additional_cost_method not in ('measured','modeled','none')
             or (additional_cost_method=='none' and additional_g!=0)):
@@ -152,13 +167,17 @@ def settle(request: PlannerRequest, decision: PlannerResponse,
         base_grams+=grams
     run_grams=Decimal(0)
     for e in executions:
-        grams=_integrate(grid,e.start_ms,e.end_ms,e.energy_kwh)
-        if grams is None:
-            return stop('pending','EXECUTION_GRID_INCOMPLETE',misses)
-        run_grams+=grams
+        slices=e.trace or (EnergySlice(e.start_ms,e.end_ms,e.energy_kwh),)
+        for piece in slices:
+            grams=_integrate(grid,piece.start_ms,piece.end_ms,piece.energy_kwh)
+            if grams is None:
+                return stop('pending','EXECUTION_GRID_INCOMPLETE',misses)
+            run_grams+=grams
     net=run_grams+additional_g
     savings=base_grams-net
     return Settlement('settled','RETROSPECTIVE_ATTRIBUTION',sid,base_grams,run_grams,
         additional_g,net,savings,100*savings/base_grams if base_grams else None,
         misses,baseline_boundary,tuple(sorted({e.energy_method for e in executions})),
-        'counterfactual_profile',additional_cost_method)
+        'counterfactual_profile',additional_cost_method,
+        execution_energy_distribution=('piecewise_constant' if all(e.trace for e in executions)
+            else 'mixed' if any(e.trace for e in executions) else 'constant_power_assumption'))

@@ -123,3 +123,58 @@ class ArchiveCalibration:
         p = _choose(self.proposal,offset,len(slots),signal.observed_ms,min(split,decision_ms))
         a = _choose(self.authorization,offset,len(slots),signal.observed_ms,decision_ms)
         return MatchedCalibration(replace(signal,slots=slots),p,a)
+
+
+def live_vector(signal: Forecast, retrospective, cutoff_ms: int) -> ArchiveVector:
+    """Derive a new residual vector from pinned captures, with no future labels.
+    
+    Controller persists raw forecast/actual captures before calling. A capture
+    may be only partially mature; missing positions remain None. Recompute a
+    newer vector when additional actual labels arrive.
+    """
+    if (signal.zone!='GB' or retrospective.zone!='GB'
+            or signal.unit!=retrospective.unit
+            or not signal.capture_id.startswith('neso-national-live:')
+            or not retrospective.source_id.startswith('https://api.carbonintensity.org.uk/intensity/')
+            or not signal.usable('GB',signal.observed_ms,0)
+            or signal.observed_ms>cutoff_ms
+            or not retrospective.valid(cutoff_ms)):
+        raise ValueError('unmatched or invalid live capture')
+    origin=signal.observed_ms//STEP*STEP
+    f={s.start_ms:s for s in signal.slots if s.end_ms-s.start_ms==STEP}
+    a={s.start_ms:s for s in retrospective.slots if s.end_ms-s.start_ms==STEP}
+    errors,maturity=[],[]
+    for t in range(origin,origin+WIDTH*STEP,STEP):
+        pred,actual=f.get(t),a.get(t)
+        if (pred is None or actual is None or pred.intensity is None or actual.intensity is None
+                or actual.observed_ms<=signal.observed_ms):
+            errors.append(None); maturity.append(None)
+        else:
+            errors.append(actual.intensity-pred.intensity)
+            maturity.append(actual.observed_ms)
+    return ArchiveVector(signal.observed_ms,tuple(errors),tuple(maturity))
+
+
+def refresh(vectors: tuple[ArchiveVector, ...], *, fit_start_ms: int,
+            authorization_start_ms: int, decision_ms: int) -> ArchiveCalibration:
+    """Freeze a new chronological calibration from explicitly chosen time ranges.
+
+    No automatic tuning or hindsight selection of margins. Duplicate receipt
+    timestamps are rejected because callers must pin one revision per capture.
+    """
+    if not fit_start_ms<authorization_start_ms<decision_ms:
+        raise ValueError('invalid chronological split')
+    if len({v.observed_ms for v in vectors})!=len(vectors):
+        raise ValueError('duplicate capture revision')
+    def pin(v,cutoff):
+        if len(v.errors)!=WIDTH or len(v.matured_ms)!=WIDTH:
+            raise ValueError('invalid residual vector width')
+        pairs=[(e,t) if e is not None and e.is_finite() and t is not None
+                    and v.observed_ms<t<cutoff else (None,None)
+               for e,t in zip(v.errors,v.matured_ms)]
+        return ArchiveVector(v.observed_ms,tuple(e for e,_ in pairs),tuple(t for _,t in pairs))
+    fitting=tuple(pin(v,authorization_start_ms) for v in vectors
+                  if fit_start_ms<=v.observed_ms<authorization_start_ms)
+    auth=tuple(pin(v,decision_ms) for v in vectors
+               if authorization_start_ms<=v.observed_ms<decision_ms)
+    return ArchiveCalibration(fitting,auth)
