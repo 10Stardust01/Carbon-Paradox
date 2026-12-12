@@ -4,7 +4,7 @@ import { OperationsProvider } from "./context/OperationsContext";
 import AnalyticsPage from "./pages/AnalyticsPage";
 import DecisionInspectorPage from "./pages/DecisionInspectorPage";
 import GridIntelligencePage from "./pages/GridIntelligencePage";
-import OverviewPage from "./pages/OverviewPage";
+import LinkedWorkspace from "./pages/LinkedWorkspace";
 import SchedulingStudioPage from "./pages/SchedulingStudioPage";
 import WorkerFleetPage from "./pages/WorkerFleetPage";
 import WorkloadsPage from "./pages/WorkloadsPage";
@@ -14,7 +14,7 @@ export default function App() {
     <OperationsProvider>
       <Routes>
         <Route element={<Layout />}>
-          <Route path="/dashboard" element={<OverviewPage />} />
+          <Route path="/dashboard" element={<LinkedWorkspace />} />
           <Route path="/workloads" element={<WorkloadsPage />} />
           <Route path="/grid" element={<GridIntelligencePage />} />
           <Route path="/workers" element={<WorkerFleetPage />} />
