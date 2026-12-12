@@ -22,7 +22,7 @@ class Forecast:
     unit: str = 'gCO2/kWh'
 
     def usable(self, zone: str, now_ms: int, max_age_ms: int) -> bool:
-        return (self.zone == zone and self.unit == 'gCO2/kWh'
+        return (bool(self.capture_id) and bool(self.slots) and self.zone == zone and self.unit == 'gCO2/kWh'
                 and 0 <= now_ms - self.observed_ms <= max_age_ms
                 and all(s.start_ms < s.end_ms and (s.intensity is None or
                     (s.intensity.is_finite() and s.intensity >= 0)) for s in self.slots)

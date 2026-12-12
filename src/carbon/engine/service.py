@@ -60,3 +60,21 @@ def plan_epoch(request: PlannerRequest, signal: Forecast | None = None, *,
         if exc.name != 'ortools' and not (exc.name or '').startswith('ortools.'):
             raise
         return reference('SOLVER_UNAVAILABLE')
+
+
+def plan_with_archive(request: PlannerRequest, signal: Forecast | None, calibration, *,
+                      change_cost_g: Decimal | None = None,
+                      minimum_gain_g: Decimal = Decimal(0), **search) -> EpochDecision:
+    """Convenient GB entry point with the archived calibration matched automatically."""
+    if request.policy != 'guarded' or signal is None:
+        return plan_epoch(request,signal,change_cost_g=change_cost_g,
+                          minimum_gain_g=minimum_gain_g,**search)
+    if calibration is None or request.zone != 'GB':
+        return EpochDecision(plan_reference(request),'NO_MATCHED_CALIBRATION')
+    matched = calibration.match(signal,request.now_ms,
+                                 max_age_ms=search.get('max_age_ms',3600000))
+    if matched is None:
+        return EpochDecision(plan_reference(request),'NO_MATCHED_CALIBRATION')
+    return plan_epoch(request,matched.signal,proposal=matched.proposal,
+                      authorization=matched.authorization,change_cost_g=change_cost_g,
+                      minimum_gain_g=minimum_gain_g,**search)

@@ -70,7 +70,9 @@ def plan_guarded(r: PlannerRequest, signal: Forecast | None,
     if not minimum_gain_g.is_finite() or minimum_gain_g < 0:
         raise ValueError("minimum gain must be finite and nonnegative")
     adjusted = None
-    literal = plan_forecast(r, signal, **search)
+    literal_cost = (change_cost_g if change_cost_g is not None and change_cost_g.is_finite()
+                    and change_cost_g >= 0 else Decimal(0))
+    literal = plan_forecast(r, signal, change_cost_g=literal_cost, **search)
     pids = tuple(e.episode_id for e in proposal)
     aids = tuple(e.episode_id for e in authorization)
     def stop(reason, decision=literal, gains=(), mean=None, tail=None, cost=None):
