@@ -1,3 +1,4 @@
+import LiveGrid from "../components/LiveGrid";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import type { GridSeries, GridSlot, Placement } from "../api/types";
@@ -182,7 +183,7 @@ export default function GridIntelligencePage() {
       <section className="cards grid-kpis" aria-label="Grid intensity metrics">
         <div className="card">
           <div className="card-top">
-            <small>Current Carbon Intensity</small>
+            <small>Replay carbon intensity</small>
             <span className={`pill ${qualityTone(grid?.quality)}`}>{grid?.quality ?? "—"}</span>
           </div>
           <strong>
@@ -342,7 +343,7 @@ export default function GridIntelligencePage() {
             <div className="empty-state">
               <p>No scheduled execution windows in the current decision.</p>
               <small className="muted-sm">
-                Submit workloads or load demo workflows on <Link to="/workloads">Workloads</Link> to inspect scheduled windows against grid carbon troughs.
+                Submit workloads on <Link to="/workloads">Workloads</Link> to inspect scheduled windows against grid carbon troughs.
               </small>
             </div>
           ) : (
@@ -514,6 +515,7 @@ export default function GridIntelligencePage() {
           )}
         </section>
       </div>
+      <LiveGrid />
     </div>
   );
 }

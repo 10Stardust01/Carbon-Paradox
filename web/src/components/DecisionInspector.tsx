@@ -305,7 +305,7 @@ export default function DecisionInspector({
   if (!decision || !analysis) {
     return (
       <div className="empty">
-        No decision data available yet. Submit a workflow or load mock workflows to inspect scheduling rationale.
+        No decision data available yet. Submit a workflow to inspect scheduling rationale.
       </div>
     );
   }
@@ -350,7 +350,7 @@ export default function DecisionInspector({
     {
       key: "selected",
       title: "Selected Plan",
-      subtitle: "Committed active schedule",
+      subtitle: "Selected replay schedule",
       plan: decision.selected_plan,
       grams: decision.selected_grams,
       active: true,
@@ -374,7 +374,7 @@ export default function DecisionInspector({
           <span className="meta-chip mono">{analysis.reasonInfo.code}</span>
           <span className={`badge ${isMock ? "mock" : "live"}`}>
             <span className="badge-dot" aria-hidden="true" />
-            {isMock ? "MOCK DECISION" : "LIVE DECISION"}
+            {isMock ? "MOCK DECISION" : "REPLAY DECISION"}
           </span>
         </div>
         <div className="sub-cell mono">

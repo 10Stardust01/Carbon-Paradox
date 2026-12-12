@@ -19,3 +19,11 @@ jobs:
           node-version: '22'
       - run: npm ci --prefix web
       - run: npm run build --prefix web
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: |
+          python scripts/serve_replay.py > /tmp/carbon-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          python tests/browser/control_plane.py
+      - if: failure()
+        run: cat /tmp/carbon-server.log || true

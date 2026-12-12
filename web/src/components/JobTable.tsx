@@ -211,7 +211,7 @@ export default function JobTable({
           <span>
             {hasActiveFilters
               ? "No tasks match your current search or filters."
-              : 'No workflows submitted yet. Submit a workflow or load mock demo data.'}
+              : 'No workflows submitted yet. Submit a workflow.'}
           </span>
           {hasActiveFilters && (
             <button type="button" className="ghost" onClick={clearFilters}>

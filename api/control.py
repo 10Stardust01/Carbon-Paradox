@@ -18,6 +18,8 @@ from carbon.replay.benchmark import episodes,signal
 from carbon.evidence.carbon import placement_grams,audit_grams
 from carbon.verify.feasibility import verify
 from dataclasses import replace
+from carbon.grid.neso import fetch_national, GridFetchError
+from urllib.parse import urlsplit, parse_qs
 
 def iso(ms):
     return datetime.fromtimestamp(ms/1000,timezone.utc).isoformat().replace('+00:00','Z')
@@ -105,7 +107,7 @@ def snapshot(body):
         row.update(state='reserved' if p else 'unresolved',worker_id=p.worker_id if p else None,
             mode_id=p.mode_id if p else None,reason=None if p else 'No verified admission witness')
     decision=dict(decision_id=epoch,epoch_id=epoch,op_version=version,namespace='replay',zone='GB',policy=policy,
-        status=plan.status,method=plan.method,optimal=bool(out.forecast and out.forecast.candidate_set_complete and (not g or not g.authorized or (g.adjusted and g.adjusted.candidate_set_complete))),
+        status=plan.status,method=plan.method,optimal=bool((policy=='forecast_minimum' and out.forecast and out.forecast.candidate_set_complete) or (g and g.authorized and g.adjusted and g.adjusted.candidate_set_complete)),
         reason=out.reason,capture_id=raw.capture_id,created_at=iso(now),reference_plan=placements(ref),
         literal_plan=placements(plan.literal_plan),proposed_plan=placements(plan.proposed_plan),selected_plan=placements(selected),
         reference_grams=baseline,literal_grams=cost(plan.literal_plan,raw),selected_grams=chosen,saved_grams=saved,
@@ -144,6 +146,17 @@ def snapshot(body):
         unit='gCO2/kWh',quality='ok',slots=slots),decision=decision,comparison=comparison,case=case,
         case_count=len(test),authorization_days=len(auth_e),fit_days=len(fit_e))
 
+def live_grid():
+    capture=fetch_national(timeout_s=8)
+    s=capture.signal
+    # Keep the next six hours of the provider's native half-hour intervals.
+    slots=[q for q in s.slots if q.end_ms>s.observed_ms][:12]
+    return dict(zone=s.zone,capture_id=s.capture_id,observed_at=iso(s.observed_ms),
+        observed_ms=s.observed_ms,unit=s.unit,
+        quality='ok' if len(slots)==12 and all(q.intensity is not None for q in slots) else 'partial',
+        source_url=capture.source_url,slots=[dict(start_ms=q.start_ms,end_ms=q.end_ms,
+            intensity=float(q.intensity) if q.intensity is not None else None) for q in slots])
+
 def benchmark_summary():
     with (ROOT/'docs/experiments/round1/summary.csv').open(newline='',encoding='utf8') as f:
         return list(csv.DictReader(f))
@@ -155,8 +168,12 @@ class handler(BaseHTTPRequestHandler):
         self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(data)
     def do_GET(self):
         try:
-            if 'benchmark=1' in self.path: self.reply(200,{'protocol':'Frozen round-1 archive experiment','rows':benchmark_summary()})
+            query=parse_qs(urlsplit(self.path).query)
+            if query.get('benchmark')==['1']: self.reply(200,{'protocol':'Frozen round-1 archive experiment','rows':benchmark_summary()})
+            elif query.get('live')==['1']: self.reply(200,live_grid())
             else: self.reply(200,snapshot({}))
+        except GridFetchError:
+            self.reply(503,{'code':'GRID_UNAVAILABLE','message':'NESO forecast temporarily unavailable'})
         except Exception as e:
             self.log_error('%s',e);self.reply(500,{'code':'PLANNER_ERROR','message':'Replay service unavailable'})
     def do_POST(self):

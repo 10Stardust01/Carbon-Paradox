@@ -294,7 +294,7 @@ export default function ForecastChart({
       </div>
 
       <div className="chart-legend" aria-label="Chart legend">
-        <span className="legend-item" style={{color:"#eebc85"}}>┄ Retrospective estimate</span>
+        {points.some(p=>p.retrospective!=null) && <span className="legend-item" style={{color:"#eebc85"}}>┄ Retrospective estimate</span>}
         <span className="legend-item">
           <span className="legend-swatch line" aria-hidden="true" />
           Forecast (gCO₂/kWh)
@@ -305,18 +305,18 @@ export default function ForecastChart({
             Observed interval
           </span>
         )}
-        <span className="legend-item">
+        {points.some(p=>p.lower!=null&&p.upper!=null) && <span className="legend-item">
           <span className="legend-swatch band" aria-hidden="true" />
           Historical residual P10–P90
-        </span>
+        </span>}
         <span className="legend-item">
           <span className="legend-swatch clean" aria-hidden="true" />
           Relative low-carbon threshold (≤ {Math.round(stats.p33)})
         </span>
-        <span className="legend-item">
+        {placements.length>0 && <span className="legend-item">
           <span className="legend-swatch window" aria-hidden="true" />
           Selected plan window
-        </span>
+        </span>}
         {gaps.length > 0 && (
           <span className="legend-item">
             <span className="legend-swatch gap" aria-hidden="true" />
