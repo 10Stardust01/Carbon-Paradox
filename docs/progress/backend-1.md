@@ -1,16 +1,17 @@
 # Backend 1 — engineering continuation checkpoint
 
-Owner: user and ChatGPT coding agent. Initial branch: `feature/scheduling-engine`. Scope: `src/carbon/{engine,verify,grid,evidence,replay}` and associated tests. Keep pure planner independent of FastAPI, SQLite and React.
+Owner: user + ChatGPT coding agent. Branch: feature/scheduling-engine. Scope: engine, verify, grid, evidence, replay and associated tests.
 
 ## Latest checkpoint — 2026-12-12 IST
 
-- Observed code baseline: `60e49962847c69f3fbd915a6eb8f1c86567eb191`. No application code observed in repository at that point; branch existed at same commit as main.
-- Completed preparation: research, archive datasets and hashes, planning documents, three-person kickoff contract and repository setup.
-- Pending: Python package/dependency setup coordinated with Backend 2, immutable planner models, reference policy, verifier, fixtures, tests, grid adapter, CP-SAT, guarded policy, settlement and replay. No implemented scheduler or passing application tests are claimed.
-- Tests executed in this checkpoint: none; previous experimental reproductions are documented in project register. Run committed research scripts before relying on numbers.
-- Dependency: review `docs/KICKOFF-AGREEMENT.md` and `docs/architecture/scheduling.md` for canonical interface and policy. Backend 2 owns controller/domain/wire and can work against a temporary adapter.
-- Next concrete task: inspect current branches, establish our package interfaces and deterministic tiny earliest-feasible scheduling fixtures; test release/deadline, DAG, capacity, immutability and failure paths. Make incremental commit and report tests. Respect competition build rules.
+- Started from main 5fc4fe344a0d21a365e521fd38187c0d6d5d7de0. Other developers' modules untouched.
+- Implemented immutable Python planner types, deterministic earliest-feasible reference using atomic workflow admission and committed/fixed reservation protection, and independent exact-time CPU/memory, dependency, mode, profile and deadline checks.
+- Interface: import PlannerRequest, Job, Worker, Profile, Placement from carbon.engine.models; call carbon.engine.reference.plan_reference(request). The result echoes epoch/version/namespace, includes admissions, reference and selected placements, verification issues and explicit unresolved states. Backend 2 converts its own domain state; no persistence/API import. See models.py for the actual first-slice signature. Profiles must be prefiltered for input identity/locality. Missing advanced policy returns explicit reference fallback; no carbon result.
+- Tests: local container Python 3.13.5, PYTHONPATH=src python -m unittest discover -s tests/unit -v; 12/12 passed. Git blobs for the four Python files exactly match the locally tested SHA-1 values. Not yet tested on target Python 3.12 or integrated controller.
+- Limitations: heuristic reference only, not exhaustive admission; no CP-SAT, carbon ledger, forecast adapter, guard, scenario evidence, bounded search, full mode/energy metadata or replay yet. Completed parents must be represented in the snapshot for this first slice; coordinate proper completed-parent facts with Backend 2. No declaration of proof of infeasibility. Need broader property tests and validation hardening.
+- Next: typed grid forecast boundary and exact overlap carbon accounting; implement bounded joint forecast-minimum solver, independent ledger, then guard and historical replay. Expand contract additively, coordinate shared types and packaging with Backend 2. Check branch heads and integrate small tested increments.
 
-## Session log
+## Session history
 
-Append entries only after meaningful changes. Include timestamp, branch/commit (or pending changes), files, behavior, commands and exact results, issues, contract changes and next action. Record unmerged work and how to recover it; do not write secrets. Update current checkpoint above to keep fresh-chat reads short. Use actual Git history when it disagrees with stale notes.
+- Repository preparation and exploratory historical evidence: see PROJECT-REGISTER.md and docs/experiments.
+- First coding checkpoint: four tested Python files under src/carbon/engine, src/carbon/verify and tests/unit; read actual branch head to recover commit. No shared root packaging changes or teammate changes.
