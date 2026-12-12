@@ -12,7 +12,7 @@ export default function LinkedWorkspace(){
  const {snapshot,jobs,workers,grid,decision,loading,handleCancel,cancellingId}=useOperations();
  const [query,setQuery]=useSearchParams(),[tab,setTab]=useState<"schedule"|"evidence">("schedule"),[actual,setActual]=useState(false),[reference,setReference]=useState(true),[cancel,setCancel]=useState(false),[failure,setFailure]=useState("");
  const filter=query.get("state")??"all",workerFilter=query.get("worker")??"all";
- const slotIndex=Math.max(0,Math.min((grid?.slots.length??1)-1,Number(query.get("slot")??0)||0));
+ const slotIndex=Math.max(0,Math.min(Math.max(0,(grid?.slots.length??1)-1),Math.trunc(Number(query.get("slot")??0)||0)));
  const change=(key:string,value:string)=>{const p=new URLSearchParams(query);if(value==="")p.delete(key);else p.set(key,value);setQuery(p,{replace:true})};
  const selected=jobs.find(j=>j.job_id===query.get("job"))??jobs.find(j=>j.state!=="cancelled")??jobs[0];
  const plan=decision?.selected_plan??[],old=decision?.reference_plan??[],slots=grid?.slots??[];

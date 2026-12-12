@@ -13,6 +13,29 @@ with sync_playwright() as p:
     assert first.value.ok and initial['decision']['verification']['passed'],initial
     expect(page.get_by_role('heading',name='Replay workspace')).to_be_visible()
     expect(page.get_by_role('heading',name='Carbon Intelligence',exact=True)).to_be_visible()
+    timeline=page.get_by_label('Linked timeline, left and right arrows change selected interval')
+    expect(timeline).to_be_visible()
+    timeline.focus()
+    timeline.press('ArrowRight')
+    assert 'slot=1' in page.url
+    page.get_by_role('button',name='Batch analytics',exact=True).click()
+    assert 'job=analytics' in page.url
+    page.get_by_role('button',name='Evidence',exact=True).click()
+    expect(page.get_by_text('Lower-decile gain',exact=True)).to_be_visible()
+    page.get_by_role('button',name='Schedule',exact=True).click()
+    page.get_by_label('Reveal retrospective').check()
+    expect(page.get_by_text('Later:',exact=False)).to_be_visible()
+    page.get_by_label('Reveal retrospective').uncheck()
+    with page.expect_response(lambda r:'/api/control' in r.url and r.request.method=='POST',timeout=90000) as stepped:
+        page.get_by_role('button',name='Next capture',exact=True).click()
+    assert stepped.value.json()['case']==6
+    expect(page.get_by_label('Forecast case',exact=True)).to_have_value('6')
+    page.get_by_role('button',name='Play replay',exact=True).click()
+    with page.expect_response(lambda r:'/api/control' in r.url and r.request.method=='POST',timeout=90000) as played:
+        pass
+    assert played.value.json()['case']==7
+    page.get_by_role('button',name='Pause replay',exact=True).click()
+    expect(page.get_by_label('Forecast case',exact=True)).to_have_value('7')
     page.get_by_label('Forecast case',exact=True).fill('20')
     with page.expect_response(lambda r:'/api/control' in r.url and r.request.method=='POST',timeout=90000) as update:
         page.get_by_role('button',name='Recalculate',exact=True).click()
@@ -46,6 +69,7 @@ with sync_playwright() as p:
     page.set_viewport_size({'width':390,'height':844})
     page.get_by_role('button',name='Open navigation menu').click()
     expect(page.locator('.sidebar-nav').get_by_role('link',name='Grid Intelligence')).to_be_visible()
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), 'Whole-page horizontal overflow on mobile'
     assert not errors,errors
-    print('BROWSER PASS: seven routes, archive graph update, real workflow submit/cancel, persistence, mobile navigation, no uncaught errors')
+    print('BROWSER PASS: linked timeline keyboard navigation, URL selection, evidence and retrospective toggles, replay step/play/pause, seven routes, archive updates, real submit/cancel, persistence and mobile layout')
     browser.close()
