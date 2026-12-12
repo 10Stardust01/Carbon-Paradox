@@ -1,6 +1,6 @@
 import { ApiRequestError, type Api, type OperationsSnapshot, type WorkflowManifestCreate, type Policy, type JobPriority } from "./types";
 
-type Task = {id:string;workflow:string;key:string;template:string;mode:string;release:number;deadline:number;duration:number;cores:number;memory:number;energy:number;parents:string[];priority:JobPriority;version:number;cancelled?:boolean;cancel_reason?:string};
+type Task = {workflow_name?:string;display_name?:string;created_at?:string;submitted_release?:string;submitted_deadline?:string;id:string;workflow:string;key:string;template:string;mode:string;release:number;deadline:number;duration:number;cores:number;memory:number;energy:number;parents:string[];priority:JobPriority;version:number;cancelled?:boolean;cancel_reason?:string};
 export type Workspace = {case:number;version:number;cores:number;memory:number;overhead:number;margin:number;policy:Policy;tasks:Task[]};
 const defaultState=():Workspace=>({case:5,version:1,cores:1,memory:1024,overhead:10,margin:0,policy:"guarded",tasks:[
 {id:"backup",workflow:"baseline",key:"Database backup",template:"backup",mode:"backup",release:0,deadline:14400,duration:3600,cores:1,memory:128,energy:1,parents:[],priority:"standard",version:1},
@@ -49,6 +49,9 @@ export const replayApi:Api={
   if(key&&receipts.has(key))return receipts.get(key)!;
   if(m.zone!=="GB")fail("Only the archived GB grid is available in this workspace.");
   if(!m.tasks.length||m.tasks.length>16)fail("Choose one to sixteen tasks.");
+  if(new Set(m.tasks.map(t=>t.key)).size!==m.tasks.length)fail("Task keys must be unique within a workflow.");
+  const name=m.name?.trim();if(name&&name.length>80)fail("Workflow name must be at most 80 characters.");
+  const created=new Date().toISOString();
   const wf=crypto.randomUUID().slice(0,12), ids=Object.fromEntries(m.tasks.map(t=>[t.key,wf+"-"+t.key]));
   const anchor=Math.min(...m.tasks.map(t=>Date.parse(t.release)));
   const tasks:Task[]=m.tasks.map(t=>{
@@ -57,10 +60,11 @@ export const replayApi:Api={
    const energy=t.params.energy_kwh;
    if(energy!==undefined&&(typeof energy!=="number"||!Number.isFinite(energy)||energy<=0))fail("energy_kwh must be positive.");
    if(t.parents.some(p=>!ids[p]))fail("Unknown parent.");
-   return {id:ids[t.key],workflow:wf,key:t.key,template:t.template,mode:t.allowed_modes[0]??"modeled",release,deadline,duration:dur,cores:t.cores??1,memory:t.memory_mib,energy:typeof energy==="number"?energy:dur/3600,parents:t.parents.map(p=>ids[p]),priority:t.priority,version:1};
+   return {workflow_name:name,display_name:t.display_name?.trim()||t.key,created_at:created,submitted_release:t.release,submitted_deadline:t.deadline,id:ids[t.key],workflow:wf,key:t.key,template:t.template,mode:t.allowed_modes[0]??"modeled",release,deadline,duration:dur,cores:t.cores??1,memory:t.memory_mib,energy:typeof energy==="number"?energy:dur/3600,parents:t.parents.map(p=>ids[p]),priority:t.priority,version:1};
   });
   const receipt=await apply(s=>{if(s.tasks.length+tasks.length>16)fail("Workspace is limited to sixteen tasks. Reset to clear the queue.");
-   return {next:{...s,policy:m.policy,tasks:[...s.tasks,...tasks]},result:(snap:OperationsSnapshot)=>({workflow_id:wf,task_ids:ids,status_url:"/workloads",state:snap.jobs.filter(j=>j.workflow_id===wf).every(j=>j.state==="reserved")?"admitted" as const:"unresolved" as const})}});
+   if(name&&s.tasks.some(t=>t.workflow_name?.toLowerCase()===name.toLowerCase()))fail("Choose a different workflow name so that tasks are easy to distinguish.");
+   return {next:{...s,tasks:[...s.tasks,...tasks]},result:(snap:OperationsSnapshot)=>({workflow_id:wf,task_ids:ids,status_url:"/workloads",state:snap.jobs.filter(j=>j.workflow_id===wf).every(j=>j.state==="reserved")?"admitted" as const:"unresolved" as const})}});
   if(key)receipts.set(key,receipt);return receipt;
  },
  cancelJob:async(id,body)=>apply(s=>{

@@ -74,7 +74,7 @@ export default function JobDetails({
     <div className="job-details">
       <div className="details-header">
         <div>
-          <h3 className="details-title">{job.key}</h3>
+          <h3 className="details-title">{job.display_name??job.key}</h3>
           <div className="sub-cell">{job.workflow_name ?? job.workflow_id}</div>
           <div className="mono details-id">
             Job: {job.job_id} · Version: v{job.version}
@@ -107,10 +107,13 @@ export default function JobDetails({
           <dd className="mono">{job.zone}</dd>
           <dt>Policy</dt>
           <dd className="mono">{job.policy}</dd>
-          <dt>Release</dt>
+          <dt>Replay release</dt>
           <dd>{fmtDateTime(job.release)}</dd>
-          <dt>Deadline</dt>
+          <dt>Replay deadline</dt>
           <dd>{fmtDateTime(job.deadline)}</dd>
+          {job.created_at&&<><dt>Created (local)</dt><dd>{fmtDateTime(job.created_at)}</dd></>}
+          {job.submitted_release&&<><dt>Submitted release</dt><dd>{fmtDateTime(job.submitted_release)}</dd></>}
+          {job.submitted_deadline&&<><dt>Submitted deadline</dt><dd>{fmtDateTime(job.submitted_deadline)}</dd></>}
           <dt>Parent Tasks</dt>
           <dd>
             {job.parents.length > 0 ? (
@@ -154,7 +157,7 @@ export default function JobDetails({
             <strong>{job.memory_mib} MiB</strong>
           </div>
           <div className="mini-stat">
-            <small>Max Runtime</small>
+            <small>Modeled duration</small>
             <strong>{fmtRuntime(job.max_runtime_s)}</strong>
           </div>
           <div className="mini-stat">
@@ -165,13 +168,13 @@ export default function JobDetails({
       </div>
 
       <div className="details-section">
-        <h4>Execution &amp; Scheduling</h4>
+        <h4>Planned execution</h4>
         <dl className="kv-grid">
           <dt>Assigned Worker</dt>
           <dd>{workerLabel}</dd>
           <dt>Execution Mode</dt>
           <dd className="mono">{selectedPlacement?.mode_id ?? job.mode_id ?? "—"}</dd>
-          <dt>Attempt / Gen</dt>
+          {job.attempt_id&&<><dt>Attempt / Gen</dt>
           <dd>
             {job.attempt_id ? (
               <span className="mono">
@@ -181,6 +184,8 @@ export default function JobDetails({
               "—"
             )}
           </dd>
+          </>}
+          <dt>Modeled energy</dt><dd>{job.energy_kwh!=null?`${job.energy_kwh} kWh`:"—"}</dd>
           <dt>Selected Window</dt>
           <dd>{selectedPlacement ? fmtMsRange(selectedPlacement.start_ms, selectedPlacement.end_ms) : "—"}</dd>
           <dt>Reference Window</dt>

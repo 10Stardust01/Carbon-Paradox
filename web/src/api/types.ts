@@ -57,6 +57,7 @@ export class ApiRequestError extends Error {
 
 export interface WorkflowTaskCreate {
   key: string;
+  display_name?: string;
   template: string;
   inputs: string[];
   params: Record<string, unknown>;
@@ -72,6 +73,7 @@ export interface WorkflowTaskCreate {
 
 export interface WorkflowManifestCreate {
   schema_version: 1;
+  name?: string;
   zone: string;
   policy: Policy;
   tasks: WorkflowTaskCreate[];
@@ -88,6 +90,10 @@ export interface WorkflowJob {
   job_id: string;
   workflow_id: string;
   workflow_name?: string;
+  display_name?: string;
+  submitted_release?: string;
+  submitted_deadline?: string;
+  energy_kwh?: number;
   key: string;
   template: string;
   zone: string;

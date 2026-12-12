@@ -56,18 +56,31 @@ with sync_playwright() as p:
     expect(page.get_by_role('cell',name='981.0',exact=True)).to_be_visible(timeout=30000)
     page.locator('.sidebar-nav').get_by_role('link',name='Workloads',exact=True).click()
     page.get_by_role('button',name='Create New Workflow').click()
-    page.get_by_placeholder('e.g. extract-raw').fill('browser-check')
+    dialog=page.get_by_role('dialog',name='Create workflow')
+    expect(dialog).to_be_visible()
+    dialog.get_by_role('button',name='Create workflow & calculate schedule').click()
+    expect(dialog.get_by_text('Enter a workflow name.')).to_be_visible()
+    dialog.get_by_label('Workflow name').fill('Browser pipeline')
+    dialog.get_by_label('Task name',exact=True).fill('browser-check')
+    dialog.get_by_role('button',name='+ Add workload').click()
+    dialog.get_by_label('Task name',exact=True).nth(1).fill('browser-check')
+    dialog.get_by_role('button',name='Create workflow & calculate schedule').click()
+    expect(dialog.get_by_text('Choose a distinct task name within this workflow.')).to_be_visible()
+    dialog.get_by_label('Task name',exact=True).nth(1).fill('browser-followup')
+    dialog.get_by_label('Energy (kWh)',exact=True).nth(1).fill('0.7')
     with page.expect_response(lambda r:'/api/control' in r.url and r.request.method=='POST',timeout=90000) as submitted:
-        page.get_by_role('button',name='Submit workflow (1 task)').click()
+        dialog.get_by_role('button',name='Create workflow & calculate schedule').click()
     s=submitted.value.json()
-    assert submitted.value.ok and any(j['key']=='browser-check' for j in s['jobs']),s
-    expect(page.get_by_text('Workflow Accepted',exact=True)).to_be_visible()
+    assert submitted.value.ok and any(j.get('display_name')=='browser-check' and j.get('workflow_name')=='Browser pipeline' and j.get('created_at') for j in s['jobs']),s
+    assert any(j.get('display_name')=='browser-followup' and j.get('energy_kwh')==.7 for j in s['jobs'])
+    expect(dialog).not_to_be_visible()
+    expect(page.get_by_text('Browser pipeline',exact=True).first).to_be_visible()
     row=page.get_by_role('row').filter(has_text='browser-check')
     row.get_by_role('button',name='Cancel',exact=True).click()
     with page.expect_response(lambda r:'/api/control' in r.url and r.request.method=='POST',timeout=90000) as cancelled:
         row.get_by_role('button',name='Confirm (v1)',exact=True).click()
     s=cancelled.value.json()
-    assert cancelled.value.ok and next(j for j in s['jobs'] if j['key']=='browser-check')['state']=='cancelled'
+    assert cancelled.value.ok and next(j for j in s['jobs'] if j.get('display_name')=='browser-check')['state']=='cancelled'
     page.reload(wait_until='domcontentloaded')
     expect(page.get_by_label('Forecast case',exact=True)).to_have_value('20')
     expect(page.get_by_role('row').filter(has_text='browser-check')).to_contain_text('cancelled')

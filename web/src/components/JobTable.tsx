@@ -26,16 +26,8 @@ type SortField = "deadline" | "key" | "state" | "priority";
 type SortDir = "asc" | "desc";
 
 const ALL_STATES: JobState[] = [
-  "submitted",
-  "admitted",
-  "declined",
-  "unresolved",
   "reserved",
-  "leased",
-  "running",
-  "validating",
-  "succeeded",
-  "failed",
+  "unresolved",
   "cancelled",
 ];
 
@@ -92,7 +84,7 @@ export default function JobTable({
     const q = searchQuery.trim().toLowerCase();
     const list = jobs.filter((j) => {
       if (q) {
-        const hay = `${j.key} ${j.job_id} ${j.workflow_id} ${j.workflow_name ?? ""} ${j.template}`.toLowerCase();
+        const hay = `${j.display_name??j.key} ${j.key} ${j.job_id} ${j.workflow_id} ${j.workflow_name ?? ""} ${j.template}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       if (statusFilter !== "all" && j.state !== statusFilter) return false;
@@ -102,7 +94,7 @@ export default function JobTable({
 
     const dir = sortDir === "asc" ? 1 : -1;
     return [...list].sort((a, b) => {
-      if (sortBy === "key") return a.key.localeCompare(b.key) * dir;
+      if (sortBy === "key") return (a.display_name??a.key).localeCompare(b.display_name??b.key) * dir;
       if (sortBy === "state") return a.state.localeCompare(b.state) * dir;
       if (sortBy === "priority") return (PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority]) * dir;
       return (new Date(a.deadline).getTime() - new Date(b.deadline).getTime()) * dir;
@@ -224,11 +216,11 @@ export default function JobTable({
           <table className={compact ? "table-compact" : "table-full"}>
             <thead>
               <tr>
-                <th>Task / Workflow</th>
-                {!compact && <th>Job / Workflow ID</th>}
+                <th>Task / workflow</th>
+                
                 <th>State</th>
                 <th>Priority</th>
-                {!compact && <th>Zone</th>}
+                
                 {!compact && <th>Resources</th>}
                 <th>Worker / Window</th>
                 <th>Deadline</th>
@@ -260,7 +252,7 @@ export default function JobTable({
                   >
                     <td className="cell-strong">
                       <div className="job-name-cell">
-                        <span>{j.key}</span>
+                        <span>{j.display_name??j.key}</span>
                         {j.threatened_deadline && (
                           <span className="pill infeasible" title="Deadline at risk">
                             at risk
@@ -268,18 +260,11 @@ export default function JobTable({
                         )}
                       </div>
                       {!compact && (
-                        <div className="sub-cell">{j.workflow_name ?? j.workflow_id}</div>
+                        <div className="sub-cell">{j.workflow_name ?? `Workflow ${shortId(j.workflow_id)}`}</div>
                       )}
                     </td>
 
-                    {!compact && (
-                      <td className="mono muted-cell">
-                        <div title={j.job_id}>{shortId(j.job_id)}</div>
-                        <div className="sub-mono" title={j.workflow_id}>
-                          {shortId(j.workflow_id)} · v{j.version}
-                        </div>
-                      </td>
-                    )}
+
 
                     <td>
                       <div className="state-stack">
@@ -294,7 +279,7 @@ export default function JobTable({
                       <span className={`prio-badge prio-${j.priority}`}>{j.priority}</span>
                     </td>
 
-                    {!compact && <td className="mono num-cell">{j.zone}</td>}
+                    
 
                     {!compact && (
                       <td className="num-cell">

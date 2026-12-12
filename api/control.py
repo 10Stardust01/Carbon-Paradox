@@ -59,6 +59,8 @@ def snapshot(body):
         ids.add(jid)
         wf=text_field(t.get('workflow'),'workflow')
         key=text_field(t.get('key'),'task key')
+        name=text_field(t.get('display_name',key),'task name')
+        wf_name=text_field(t.get('workflow_name') or ('Initial workloads' if wf=='baseline' else 'Workflow '+wf[:8]),'workflow name')
         template=text_field(t.get('template'),'template')
         mode=text_field(t.get('mode'),'mode')
         rel=number(t.get('release',0),0,21599,'release offset',True)
@@ -78,9 +80,9 @@ def snapshot(body):
         else:
             jobs.append(Job(jid,wf,start+rel*1000,start+dl*1000,(mode,),tuple(parents),priority))
             profiles.append(Profile('worker-1',mode,'assumed-v1',dur*1000,cpu,ram,float(e),job_ids=(jid,)))
-        rows.append(dict(job_id=jid,workflow_id=wf,key=key,template=template,zone='GB',policy=policy,priority=priority,
+        rows.append(dict(job_id=jid,workflow_id=wf,workflow_name=wf_name,display_name=name,key=key,energy_kwh=float(e),template=template,zone='GB',policy=policy,priority=priority,
             state='cancelled' if is_cancelled else 'submitted',release=iso(start+rel*1000),deadline=iso(start+dl*1000),
-            created_at=iso(now),parents=parents,allowed_modes=[mode],max_runtime_s=dur,cores=cpu,memory_mib=ram,
+            created_at=t.get('created_at'),submitted_release=t.get('submitted_release'),submitted_deadline=t.get('submitted_deadline'),parents=parents,allowed_modes=[mode],max_runtime_s=dur,cores=cpu,memory_mib=ram,
             version=tv,worker_id=None,mode_id=None,reason=t.get('cancel_reason') if is_cancelled else None))
     if any(not set(j.parent_ids)<=ids-cancelled for j in jobs): raise ValueError('Active task depends on an absent or cancelled task')
     epoch=sha256(json.dumps(body,sort_keys=True,separators=(',',':')).encode()).hexdigest()[:16]

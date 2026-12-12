@@ -158,7 +158,7 @@ export function OperationsProvider({ children }: { children: ReactNode }) {
       await refresh();
       const firstId = Object.values(res.task_ids)[0];
       if (firstId) setSelected(firstId);
-      setNotice(`Workflow ${res.workflow_id} accepted (${res.state ?? "pending"}) for scheduling.`);
+      setNotice(res.state==="admitted"?`${manifest.name??"Workflow"} created · all workloads reserved.`:`${manifest.name??"Workflow"} added · some workloads could not be reserved. Review capacity and deadlines.`);
       return res;
     },
     [refresh]
