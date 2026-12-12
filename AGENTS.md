@@ -17,3 +17,6 @@ Ownership prevents conflicting work, not collaboration. Keep contracts compatibl
 
 ## Integrity
 Retain original deadlines, enforce shared capacity and dependency constraints, distinguish live and virtual clocks, and never silently invent missing data or assume a forecast is actual. GB replay uses synthetic workloads and modeled energy; do not describe it as measured physical emissions or Karnataka validation. Record assumptions, source versions and failed outcomes. Do not claim planned functionality is implemented. Preserve license/attribution, real commit history and organizer-required disclosures. Do not commit secrets or local credentials.
+
+## Continuation and progress
+Read [PROJECT-REGISTER.md](PROJECT-REGISTER.md) and the relevant [workstream checkpoint](docs/progress/) at the beginning of a new session. Verify current Git heads before acting. Maintain the workstream checkpoint with real implementation status, commit, tests, issues, decisions, dependencies and precise next action at meaningful milestones; update the central register after shared integration milestones. Keep logs concise and never claim unrun tests or pending work are complete. Do not commit private information.

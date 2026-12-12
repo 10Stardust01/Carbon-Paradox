@@ -15,3 +15,6 @@ Read `AGENTS.md` and `docs/` before modifying the system. Implement independentl
 Research uses archived GB grid forecasts and synthetic workloads. Retrospective attributed carbon estimates are not measured physical emissions savings. Karnataka grid data is a separate context until comparable local forecast vintages, labels and calibration are available. Do not claim completed capabilities or validated superiority without evidence.
 
 Competition code must be authored in the permitted build period. Preserve real commit history and disclose AI assistance as required.
+
+## Project continuity
+[PROJECT-REGISTER.md](PROJECT-REGISTER.md) is the persistent project handoff, with workstream checkpoints under [docs/progress](docs/progress/). New coding sessions should read these and inspect current branches before continuing.
