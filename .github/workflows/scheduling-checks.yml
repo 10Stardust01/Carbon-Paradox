@@ -26,3 +26,13 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r src/carbon/engine/requirements.txt
       - run: PYTHONPATH=src python -B -m unittest discover -s tests/unit -v
+  replay-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r src/carbon/engine/requirements.txt
+      - run: PYTHONPATH=src python -B -m carbon.replay.regression

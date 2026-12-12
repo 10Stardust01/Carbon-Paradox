@@ -56,3 +56,8 @@ Python 3.12, OR-Tools 9.14.6206, 32 tests passed. Full five-policy replay and 13
 ## Feedback and trace accounting increment
 - Prior settlement run 48958541801: 47 tests passed. Energy uncertainty run 48958705945: 52 tests passed, including real November-vintage match and energy bound rejection. Added explicit past-24h actual adapter, conversion of immutable live forecast plus mature retrospective slots into new partial residual vectors, chronological refresh with explicit cutoffs, and optional piecewise actual-energy trace reconciliation. Does not auto-tune risk thresholds or mix future labels. Controller still must persist captures and attest measurements/output identity.
 - Three additional feedback/trace tests, new CI pending. Next: full replay regression and end-to-end scheduler boundary example; publish stable workstream handoff.
+
+
+## Multi-epoch virtual queue and benchmark regression
+- Feedback/trace CI run 48958913399 passed all 55 tests. Added deterministic event-driven stream replay with staggered arrivals, forecast revisions/dropout, fixed running reservations, completed dependency facts, separate retrospective equal-cohort scoring and explicit modeled reservation-change costs. Static worker capacity and deterministic profile durations remain assumptions; no simulated worker failures or runtime overruns yet. This stream protocol is separate from the frozen 127-batch experiment.
+- Added four stream tests and CI full 8,255-decision replay regression comparing all non-timing CSV fields against published results. CI pending. Next: verify regression results, publish controller integration contract and stable scheduling branch.
