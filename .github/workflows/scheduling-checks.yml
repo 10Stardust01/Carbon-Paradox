@@ -1,7 +1,7 @@
 name: Scheduling checks
 on:
   push:
-    branches: [feature/round1-evaluation, feature/scheduling-engine, main]
+    branches: [feature/round1-evaluation, feature/scheduling-engine, integration/judge-release, main]
     paths:
       - 'src/carbon/**'
       - 'tests/unit/**'
