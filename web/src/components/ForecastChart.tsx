@@ -23,6 +23,7 @@ interface PlotPoint {
   lower: number | null;
   upper: number | null;
   observed?: boolean;
+  retrospective?: number | null;
 }
 
 const fmtTime = (ms: number) =>
@@ -64,6 +65,7 @@ function aggregateHourly(slots: GridSlot[]): PlotPoint[] {
         lower: lowers.length ? avg(lowers) : null,
         upper: uppers.length ? avg(uppers) : null,
         observed: valid.every((g) => Boolean(g.is_observed)),
+        retrospective: valid.every(g=>g.retrospective!=null) ? avg(valid.map(g=>g.retrospective!)) : null,
       };
     });
 }
@@ -96,6 +98,7 @@ export default function ForecastChart({
         lower: typeof s.lower === "number" && Number.isFinite(s.lower) ? s.lower : null,
         upper: typeof s.upper === "number" && Number.isFinite(s.upper) ? s.upper : null,
         observed: s.is_observed,
+        retrospective: s.retrospective,
       }))
       .filter((p) => Number.isFinite(p.ms));
   }, [slots, granularity]);
@@ -146,7 +149,7 @@ export default function ForecastChart({
   const spanT = Math.max(1, t1 - t0);
 
   const validYVals = points.flatMap((p) =>
-    [p.intensity, p.lower, p.upper].filter((v): v is number => v !== null)
+    [p.intensity, p.lower, p.upper, p.retrospective].filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
   );
   const rawMax = Math.max(...validYVals);
   const rawMin = Math.min(...validYVals);
@@ -187,13 +190,13 @@ export default function ForecastChart({
   const showNowMarker = nowMs >= t0 && nowMs <= t1;
 
   const yTicks = [minY, minY + spanY * 0.33, minY + spanY * 0.66, maxY];
-  const tickStep = Math.max(1, granularity === "hourly" ? 6 : 12);
+  const tickStep = Math.max(1, Math.floor(points.length / 6));
   const xTicks = points.filter((_, i) => i % tickStep === 0);
 
   const placements = decision?.selected_plan ?? [];
   const name = (id: string) => jobs.find((j) => j.job_id === id)?.key ?? id;
 
-  const hovered = hoverIdx !== null ? points[hoverIdx] : null;
+  const hovered = hoverIdx !== null ? points[hoverIdx] ?? null : null;
   const hoveredJobs = hovered
     ? placements.filter((it) => hovered.ms >= it.start_ms && hovered.ms < it.end_ms)
     : [];
@@ -217,7 +220,7 @@ export default function ForecastChart({
     let bestIdx = 0;
     let bestDist = Infinity;
     for (let i = 0; i < points.length; i++) {
-      const dist = Math.abs(points[i].ms - targetMs);
+      const dist = targetMs>=points[i].ms && targetMs<points[i].endMs ? 0 : Math.abs((points[i].ms+points[i].endMs)/2-targetMs);
       if (dist < bestDist) {
         bestDist = dist;
         bestIdx = i;
@@ -291,6 +294,7 @@ export default function ForecastChart({
       </div>
 
       <div className="chart-legend" aria-label="Chart legend">
+        <span className="legend-item" style={{color:"#eebc85"}}>┄ Retrospective estimate</span>
         <span className="legend-item">
           <span className="legend-swatch line" aria-hidden="true" />
           Forecast (gCO₂/kWh)
@@ -303,11 +307,11 @@ export default function ForecastChart({
         )}
         <span className="legend-item">
           <span className="legend-swatch band" aria-hidden="true" />
-          Uncertainty range
+          Historical residual P10–P90
         </span>
         <span className="legend-item">
           <span className="legend-swatch clean" aria-hidden="true" />
-          Clean threshold (≤ {Math.round(stats.p33)})
+          Relative low-carbon threshold (≤ {Math.round(stats.p33)})
         </span>
         <span className="legend-item">
           <span className="legend-swatch window" aria-hidden="true" />
@@ -400,11 +404,11 @@ export default function ForecastChart({
 
           {segments.map((seg, idx) => {
             const linePath = seg
-              .map((p, i) => `${i ? "L" : "M"}${x(p.ms).toFixed(1)},${y(p.intensity!).toFixed(1)}`)
+              .map((p, i) => `${i ? "L" : "M"}${x(p.ms).toFixed(1)},${y(p.intensity!).toFixed(1)} H${x(p.endMs).toFixed(1)}`)
               .join(" ");
             const areaPath =
               seg.length > 1
-                ? `${linePath} L${x(seg[seg.length - 1].ms).toFixed(1)},${(H - P.b).toFixed(1)} L${x(seg[0].ms).toFixed(1)},${(H - P.b).toFixed(1)} Z`
+                ? `${linePath} L${x(seg[seg.length - 1].endMs).toFixed(1)},${(H - P.b).toFixed(1)} L${x(seg[0].ms).toFixed(1)},${(H - P.b).toFixed(1)} Z`
                 : "";
             const bandPoints = seg.filter((p) => p.lower !== null && p.upper !== null);
             const bandPath =
@@ -438,6 +442,7 @@ export default function ForecastChart({
             );
           })}
 
+          {points.every(p=>p.retrospective!=null) && <path d={points.map((p,i)=>`${i?"L":"M"}${x(p.ms)},${y(p.retrospective!)} H${x(p.endMs)}`).join(" ")} fill="none" stroke="#eebc85" strokeWidth="2.2" strokeDasharray="5 4"/>}
           {placements.map((it) => {
             const sx = Math.max(P.l, x(it.start_ms));
             const ex = Math.min(W - P.r, x(it.end_ms));
@@ -556,6 +561,7 @@ export default function ForecastChart({
             ) : (
               <div className="muted">Missing grid intensity data</div>
             )}
+            {hovered.retrospective!=null && <div>Later estimate: <strong>{hovered.retrospective}</strong> gCO₂/kWh · error {hovered.intensity!=null?(hovered.retrospective-hovered.intensity).toFixed(1):"—"}</div>}
             {hoveredJobs.length > 0 && (
               <div className="tooltip-jobs">
                 Scheduled: {hoveredJobs.map((it) => name(it.job_id)).join(", ")}

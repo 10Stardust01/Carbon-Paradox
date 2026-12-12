@@ -83,7 +83,7 @@ export function OperationsProvider({ children }: { children: ReactNode }) {
       setSnapshot(snap);
       setError("");
     } catch (e) {
-      setError(`Cannot reach backend: ${(e as Error).message}`);
+      setError(`Cannot calculate replay: ${(e as Error).message}`);
     } finally {
       setLoading(false);
     }
@@ -92,12 +92,11 @@ export function OperationsProvider({ children }: { children: ReactNode }) {
   // Single shared polling loop + single SSE subscription across the entire application.
   useEffect(() => {
     refresh();
-    const poll = setInterval(refresh, 5000);
+    // Replay is recalculated only when the workspace changes.
     const unsub = subscribe(() => {
       refresh();
     });
     return () => {
-      clearInterval(poll);
       unsub();
     };
   }, [refresh]);
@@ -201,7 +200,7 @@ export function OperationsProvider({ children }: { children: ReactNode }) {
   );
 
   const availableZones = useMemo(() => {
-    const set = new Set<string>(["IN-KA", "GB"]);
+    const set = new Set<string>(["GB"]);
     if (snapshot?.zone) set.add(snapshot.zone);
     workers.forEach((w) => set.add(w.zone));
     jobs.forEach((j) => set.add(j.zone));

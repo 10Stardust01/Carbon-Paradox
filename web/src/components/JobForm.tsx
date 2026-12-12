@@ -65,14 +65,14 @@ function makeTaskDraft(index: number, baseMs = Date.now()): TaskDraft {
     key: index === 1 ? "task-1" : `task-${index}`,
     template: "gzip.v1",
     allowedModesText: "gzip.single",
-    paramsText: '{"level": 6}',
+    paramsText: '{"level": 6, "energy_kwh": 1}',
     parents: [],
     releaseLocal: toLocalDateTimeInput(baseMs),
-    deadlineLocal: toLocalDateTimeInput(baseMs + 12 * 3_600_000),
+    deadlineLocal: toLocalDateTimeInput(baseMs + 6 * 3_600_000),
     priority: "standard",
     maxRuntimeS: "3600",
-    memoryMib: "1024",
-    cores: "2",
+    memoryMib: "128",
+    cores: "1",
   };
 }
 
@@ -233,10 +233,10 @@ export function validateWorkflowDraft(
 export default function JobForm({
   onSubmit,
   nameInputRef,
-  zones = ["IN-KA", "GB"],
+  zones = ["GB"],
   isMock = false,
 }: JobFormProps) {
-  const [zone, setZone] = useState(zones[0] ?? "IN-KA");
+  const [zone, setZone] = useState(zones[0] ?? "GB");
   const [policy, setPolicy] = useState<Policy>("guarded");
   const [tasks, setTasks] = useState<TaskDraft[]>(() => [makeTaskDraft(1)]);
 
@@ -249,7 +249,7 @@ export default function JobForm({
   const idempotencyKeyRef = useRef(crypto.randomUUID());
 
   const zoneOptions = useMemo(() => {
-    const set = new Set(["IN-KA", "GB", ...zones]);
+    const set = new Set(["GB", ...zones]);
     return Array.from(set);
   }, [zones]);
 
@@ -391,7 +391,7 @@ export default function JobForm({
       <div className="wf-mode-bar">
         <span className={`badge ${isMock ? "mock" : "live"}`}>
           <span className="badge-dot" aria-hidden="true" />
-          {isMock ? "MOCK SIMULATION (LOCAL)" : "LIVE POST /v1/workflows"}
+          {isMock ? "LOCAL FIXTURES" : "REPLAY WORKSPACE"}
         </span>
         <span className="mono sub-cell">schema_version: 1 · atomic DAG submission</span>
       </div>
@@ -417,7 +417,7 @@ export default function JobForm({
             <span className="pill state-admitted">{receipt.state ?? "pending"}</span>
           </div>
           <div className="sub-cell">
-            Workflow <span className="mono">{receipt.workflow_id}</span> was accepted for admission/scheduling (not yet executed).
+            Workflow <span className="mono">{receipt.workflow_id}</span> was added to the historical planning queue. Times are mapped relative to the earliest task release; energy is declared in energy_kwh (or modeled at 1 kW).
           </div>
           <div className="wf-receipt-ids">
             <span className="mono sub-cell">Status URL: {receipt.status_url}</span>
@@ -469,7 +469,7 @@ export default function JobForm({
               }}
             >
               <option value="guarded">guarded — Empirical risk-gated deferral (retains reference if tail/mean ≤ 0)</option>
-              <option value="forecast_minimum">forecast_minimum — Minimizes forecast gross carbon intensity</option>
+              <option value="forecast_minimum">forecast_minimum — Minimizes forecast net attributed emissions</option>
               <option value="earliest">earliest — Carbon-blind earliest feasible reference placement</option>
             </select>
           </label>

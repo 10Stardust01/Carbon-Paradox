@@ -822,3 +822,5 @@ input:focus, select:focus { outline: none; border-color: var(--accent); box-shad
   .lifecycle-dist-row { grid-template-columns: 1fr; gap: var(--space-1); }
   .lifecycle-dist-num { text-align: left; }
 }
+
+.replay-fields{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.replay-fields label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}.replay-fields input{width:96px}.replay-fields select{min-width:140px}.replay-workspace{margin-bottom:18px}.replay-fields button{min-height:38px}.archive-table{overflow:auto}.archive-table td,.archive-table th{white-space:nowrap}.archive-panel{margin-bottom:16px}

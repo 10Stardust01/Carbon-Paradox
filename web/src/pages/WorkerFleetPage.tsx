@@ -151,7 +151,7 @@ export default function WorkerFleetPage() {
             <div className="cluster-meters-bar">
               <div className="cluster-meter-card">
                 <div className="resource-label">
-                  <span>Cluster CPU Utilization (Reserved / Total)</span>
+                  <span>Peak scheduled CPU / capacity</span>
                   <strong>
                     {summary.reservedCores} / {summary.totalCores} cores ({summary.cpuPct}%)
                   </strong>
@@ -162,7 +162,7 @@ export default function WorkerFleetPage() {
               </div>
               <div className="cluster-meter-card">
                 <div className="resource-label">
-                  <span>Cluster Memory Utilization (Reserved / Total)</span>
+                  <span>Peak scheduled memory / capacity</span>
                   <strong>
                     {summary.reservedMemMib.toLocaleString()} / {summary.totalMemMib.toLocaleString()} MiB ({summary.memPct}%)
                   </strong>

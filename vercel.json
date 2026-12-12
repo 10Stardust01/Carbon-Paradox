@@ -1,11 +1,45 @@
 {
   "framework": null,
-  "buildCommand": "mkdir -p public && cp web/judge.html public/index.html",
-  "outputDirectory": "public",
+  "buildCommand": "npm ci --prefix web && npm run build --prefix web",
+  "outputDirectory": "web/dist",
   "functions": {
+    "api/control.py": {
+      "includeFiles": "{api/schedule.py,src/carbon/**,docs/experiments/data/national_2026-*.sqlite,docs/experiments/round1/summary.csv}",
+      "maxDuration": 30
+    },
     "api/schedule.py": {
       "includeFiles": "{src/carbon/**,docs/experiments/data/national_2026-*.sqlite}",
       "maxDuration": 30
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/dashboard",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/workloads",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/grid",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/workers",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/scheduling",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/decisions",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/analytics",
+      "destination": "/index.html"
+    }
+  ]
 }

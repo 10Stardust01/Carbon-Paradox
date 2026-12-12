@@ -1,0 +1,10 @@
+import {useEffect,useState} from "react";
+import {useOperations} from "../context/OperationsContext";
+type Row=Record<string,string>;
+export default function ArchiveEvidence(){
+ const {snapshot}=useOperations();const [rows,setRows]=useState<Row[]>([]),[error,setError]=useState(""),[scenario,setScenario]=useState("full");
+ useEffect(()=>{fetch("/api/control?benchmark=1").then(async r=>{if(!r.ok)throw Error("Archive summary unavailable");return r.json()}).then(x=>setRows(x.rows)).catch(e=>setError(e.message))},[]);
+ const f=(n:number)=>n.toFixed(1);
+ return <div><section className="panel archive-panel"><div className="panel-head"><div><h2>Selected cohort · retrospective comparison</h2><p className="panel-sub">Same workload, same grid labels and modeled reservation costs. Oracle uses future information only for scoring.</p></div></div><div className="archive-table"><table><thead><tr><th>Policy</th><th>Retrospective CO₂ (g)</th><th>Net savings (g)</th><th>Mean wait (min)</th></tr></thead><tbody>{snapshot?.comparison?.map(p=><tr key={p.policy}><td>{p.policy}</td><td>{f(p.retrospective_g)}</td><td>{f(p.saved_g)}</td><td>{f(p.mean_wait_min)}</td></tr>)}</tbody></table></div></section>
+ <section className="panel archive-panel"><div className="panel-head"><div><h2>Frozen research benchmark</h2><p className="panel-sub">127 vintages × 13 configurations × 5 policies. Original published run; equal-objective placement ties differ across environments.</p></div><select aria-label="Experiment configuration" value={scenario} onChange={e=>setScenario(e.target.value)}>{[...new Set(rows.map(r=>r.scenario))].map(s=><option key={s}>{s}</option>)}</select></div>{error&&<p role="alert">{error}</p>}<div className="archive-table"><table><thead><tr><th>Policy</th><th>Savings (g)</th><th>Harmful</th><th>Wait (min)</th><th>CPU use</th><th>Planner p95</th></tr></thead><tbody>{rows.filter(r=>r.scenario===scenario).map(r=><tr key={r.policy}><td>{r.policy}</td><td>{f(+r.saved_g)}</td><td>{r.harm}</td><td>{f(+r.wait_min)}</td><td>{f(+r.utilization_pct)}%</td><td>{f(+r.planner_p95_ms)} ms</td></tr>)}</tbody></table></div></section></div>
+}

@@ -167,6 +167,7 @@ export interface GridSlot {
   lower?: number | null;
   upper?: number | null;
   is_observed?: boolean;
+  retrospective?: number | null;
 }
 
 export interface GridSeries {
@@ -243,6 +244,11 @@ export interface OperationsSnapshot {
   workers: Worker[];
   grid: GridSeries;
   decision: DecisionDetail | null;
+  case?: number;
+  case_count?: number;
+  authorization_days?: number;
+  fit_days?: number;
+  comparison?: {policy:string;retrospective_g:number;forecast_g:number;saved_g:number;mean_wait_min:number}[];
 }
 
 export interface SseEvent {

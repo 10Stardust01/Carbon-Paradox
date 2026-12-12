@@ -1,3 +1,4 @@
+import ArchiveEvidence from "../components/ArchiveEvidence";
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import type { JobState, Policy } from "../api/types";
@@ -92,7 +93,7 @@ export default function AnalyticsPage() {
         {
           id: "selected",
           label: "Selected Plan",
-          sublabel: `Committed (${decision.policy})`,
+          sublabel: `Selected (${decision.policy})`,
           grams: selG,
           widthPct: selG != null ? Math.min(100, Math.max(0, (selG / maxScale) * 100)) : 0,
           tone: "sel",
@@ -112,30 +113,8 @@ export default function AnalyticsPage() {
 
   return (
     <div className="route-stack analytics-page">
-      {/* 5. Replay Runner Unavailable Banner */}
-      <section className="panel replay-unavailable-panel" aria-label="Historical replay status">
-        <div className="replay-banner-head">
-          <div className="replay-title-group">
-            <span className="pill warn">HISTORICAL REPLAY UNAVAILABLE</span>
-            <h2>Historical Policy Replay Runner</h2>
-          </div>
-          <Link to="/decisions" className="btn-outline-link">
-            Inspect Active Decision →
-          </Link>
-        </div>
-        <p className="replay-desc">
-          Historical replay execution (<span className="mono">POST /v1/replays</span> and{" "}
-          <span className="mono">GET /v1/replays/&#123;id&#125;</span>) is not yet implemented in the current backend API
-          client. No historical replay jobs, synthetic time-series runs, or fabricated benchmark traces are generated in
-          this view. All charts and counts below reflect strictly the active live/mock cohort snapshot.
-        </p>
-        <div className="replay-controls-disabled" aria-disabled="true">
-          <button type="button" disabled title="POST /v1/replays is not implemented">
-            Run Historical Replay (Unavailable)
-          </button>
-          <span className="muted-sm mono">Pending backend endpoints: POST /v1/replays, GET /v1/replays/&#123;id&#125;</span>
-        </div>
-      </section>
+      <ArchiveEvidence />
+
 
       {/* 1. Current Cohort Metrics */}
       <section className="panel" aria-label="Current cohort metrics">
@@ -222,7 +201,7 @@ export default function AnalyticsPage() {
             <div className="empty-state">
               <p>No active decision emissions metrics available.</p>
               <small className="muted-sm">
-                Submit a workflow or load demo workflows on <Link to="/workloads">Workloads</Link> to compare reference vs selected emissions.
+                Submit a workflow  on <Link to="/workloads">Workloads</Link> to compare reference vs selected emissions.
               </small>
             </div>
           ) : (

@@ -131,7 +131,7 @@ export default function SchedulingStudioPage() {
       {
         key: "selected_plan",
         label: "Selected Plan",
-        role: decision ? `Committed (${decision.policy})` : "Committed output",
+        role: decision ? `Selected (${decision.policy})` : "Selected output",
         items: decision?.selected_plan ?? null,
         grams: decision?.selected_grams ?? null,
         active: true,
@@ -325,7 +325,7 @@ export default function SchedulingStudioPage() {
           <div className="empty-state">
             <p>No active scheduling decision available to compare plans.</p>
             <small className="muted-sm">
-              Submit workflows or load demo workflows on <Link to="/workloads">Workloads</Link>.
+              Submit workflows on <Link to="/workloads">Workloads</Link>.
             </small>
           </div>
         ) : (
@@ -432,7 +432,7 @@ export default function SchedulingStudioPage() {
             <div className="explain-item">
               <dt>Why the selected plan was chosen</dt>
               <dd>
-                Committed under policy <span className="mono">{decision.policy}</span> using solver method{" "}
+                Selected under policy <span className="mono">{decision.policy}</span> using solver method{" "}
                 <span className="mono">{decision.method || "unavailable"}</span> (status:{" "}
                 <span className="mono">{decision.status}</span>, optimal:{" "}
                 <strong>{String(decision.optimal)}</strong>). Decision code:{" "}

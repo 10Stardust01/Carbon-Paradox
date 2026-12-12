@@ -148,7 +148,7 @@ export default function DecisionInspectorPage() {
           <div className="empty-state">
             <p>No active scheduling decision in the current snapshot.</p>
             <small className="muted-sm">
-              Submit a workflow or load demo workflows on <Link to="/workloads">Workloads</Link> to inspect plan comparisons, empirical guard evidence, and fallback analysis.
+              Submit a workflow on <Link to="/workloads">Workloads</Link> to inspect plan comparisons, empirical guard evidence, and fallback analysis.
             </small>
           </div>
         ) : (

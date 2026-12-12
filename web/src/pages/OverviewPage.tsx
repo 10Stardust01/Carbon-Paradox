@@ -305,7 +305,7 @@ export default function OverviewPage() {
             <div className="empty-state">
               <p>No active scheduling decision in the current operations snapshot.</p>
               <small className="muted-sm">
-                Submit a workflow or load demo workflows on the <Link to="/workloads">Workloads</Link> page.
+                Submit a workflow on the <Link to="/workloads">Workloads</Link> page.
               </small>
             </div>
           ) : (

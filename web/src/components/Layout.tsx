@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { api } from "../api/client";
+import ReplayControls from "./ReplayControls";
 import { useOperations } from "../context/OperationsContext";
 
 interface RouteMeta {
@@ -224,7 +225,7 @@ export default function Layout() {
             <div className="sidebar-status-row">
               <span className={`badge ${isMock ? "mock" : "live"}`}>
                 <span className="badge-dot" aria-hidden="true" />
-                {isMock ? "MOCK MODE" : "LIVE API"}
+                {isMock ? "MOCK MODE" : "REPLAY API"}
               </span>
               <span className="meta-pill mono">v1</span>
             </div>
@@ -280,10 +281,10 @@ export default function Layout() {
             <div className="telemetry-strip" aria-label="Control plane status">
               <span
                 className={`badge ${isMock ? "mock" : "live"}`}
-                title={isMock ? "Running with contract-shaped mock fixtures" : "Using live v1 HTTP/SSE backend"}
+                title={isMock ? "Running with contract-shaped mock fixtures" : "Using the server-side historical scheduling engine"}
               >
                 <span className="badge-dot" aria-hidden="true" />
-                {isMock ? "MOCK MODE" : "LIVE API"}
+                {isMock ? "MOCK MODE" : "REPLAY API"}
               </span>
 
               <span className={`pill ${connectionState.tone}`} title="Backend / stream link state">
@@ -364,6 +365,7 @@ export default function Layout() {
             </div>
           )}
 
+          <ReplayControls />
           <Outlet />
         </main>
       </div>
