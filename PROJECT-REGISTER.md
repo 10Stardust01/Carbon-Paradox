@@ -2,7 +2,7 @@
 
 **Purpose:** Resume development in a fresh chat or with a new coding agent without relying on conversation history. This is a repository-backed handoff, not a substitute for checking current Git state.
 
-**Last recorded checkpoint:** 2026-12-12 (IST), repository preparation complete; application implementation not yet verified.  
+**Last recorded checkpoint:** 2026-12-12 (IST), isolated integrated control plane deployed and local browser acceptance passed. Earlier checkpoint details below are retained for history.  
 **Repository:** https://github.com/10Stardust01/Carbon-Paradox (public by explicit owner choice).  
 **Baseline observed before this register commit:** `60e49962847c69f3fbd915a6eb8f1c86567eb191` on `main`. Git history is authoritative; this SHA is a checkpoint, not a claim about the latest head. At this checkpoint all three feature branches pointed to the same baseline. Recheck before modifying anything.
 
@@ -37,7 +37,7 @@ Backend 2 owns shared wire schemas and dispatch/persistence. Backend 1 owns pure
 
 When older documents assume four developers, the three-person kickoff agreement supersedes that staffing assumption. Review rather than silently override conflicting technical specifications; use the kickoff agreement's time/unit reconciliation.
 
-## 4. Current verified repository state
+## 4. Initial verified repository state (historical checkpoint)
 
 | Item | State at recorded checkpoint |
 |---|---|
@@ -62,7 +62,7 @@ Historical case 17 Nov 2026: forecast observed 02:53:59 UTC; one-hour window 03:
 
 GB calibrated historical replay is separate from Karnataka context and local live execution. Do not transfer UK calibration to India. Average attributed carbon is not measured marginal emissions avoided. Fresh independent holdout, hardware energy measurement and local forecast-vintage validation remain open.
 
-## 6. Next actions (resume here)
+## 6. Original implementation sequence (historical checkpoint)
 
 1. Fetch current main and all feature branch heads, check teammate progress and open changes; avoid overwriting it. Read the Backend 1 checkpoint below.
 2. Confirm the permitted build period and any rule ambiguity relevant to reuse. During authorized development, start our pure planner package on feature/scheduling-engine: typed immutable inputs/outputs, deterministic earliest-feasible policy and tests, aligned with the kickoff contract. Keep Backend 2 able to use a temporary adapter.
@@ -81,3 +81,10 @@ For each meaningful engineering increment: record status, actual commit/branch, 
 ### Fresh-chat instruction (copy/paste)
 
 > Continue Carbon Paradox (METANOIA PS14) as my primary Backend 1 coding agent. Repository: 10Stardust01/Carbon-Paradox. Read PROJECT-REGISTER.md, AGENTS.md, docs/progress/backend-1.md and the linked kickoff agreement/scheduling/contracts. Fetch current main and feature branches and inspect commits and actual test evidence before acting. Resume the next unfinished implementation increment; do not redo research or overwrite teammate work. Maintain the register and checkpoint as you progress. Do actual coding and testing, not just advice.
+
+## 8. Current integration checkpoint (authoritative for the isolated release)
+- Main 784c02d6d508ecfb8b35153f3d27ecbe41973a77 contains collaborator frontend; Backend 2 branch at 60e49962847c69f3fbd915a6eb8f1c86567eb191 had not published controller code at this check.
+- Separate branch integration/full-control-plane merges frontend and production scheduler. Public release f04838a is ready at https://carbon-paradox-control.vercel.app. Original deployment and integration/judge-release are intentionally untouched.
+- Astra's docs/design/control-plane.md is the visual baseline. The unified operational workspace is implemented, with previous detailed pages as drill-downs. See docs/engineering/astra-ui-reconciliation.md and docs/engineering/control-plane-release.md.
+- 64 unit tests, local Chromium acceptance, full 8255-schedule objective/feasibility reproduction audit passed; exact tied placement reproduction differs. Use the production benchmark README for the newer 981 g guarded result, not the older 1124 g exploratory study as if identical.
+- Next: verify hosted browser acceptance, reconcile published Backend 2 controller when available, integrate real durable reservations/worker dispatch/validated outputs and measured energy. No physical execution claim for current replay workspace; browser-local queue is not a durable controller.

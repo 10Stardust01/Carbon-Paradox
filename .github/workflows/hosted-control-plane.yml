@@ -1,0 +1,29 @@
+name: Hosted control plane acceptance
+on:
+  push:
+    branches: [integration/full-control-plane]
+    paths:
+      - '.github/workflows/hosted-control-plane.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hosted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      CONTROL_URL: https://carbon-paradox-control.vercel.app
+      BROWSER_EVIDENCE_DIR: browser-evidence
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/browser/control_plane.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hosted-browser-evidence
+          path: browser-evidence/

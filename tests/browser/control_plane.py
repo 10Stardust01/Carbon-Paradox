@@ -1,5 +1,6 @@
 """Exercise real server responses and browser interactions, never fixture mocks."""
 import os
+from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 BASE=os.environ.get('CONTROL_URL','http://127.0.0.1:8765').rstrip('/')
 with sync_playwright() as p:
@@ -13,6 +14,9 @@ with sync_playwright() as p:
     assert first.value.ok and initial['decision']['verification']['passed'],initial
     expect(page.get_by_role('heading',name='Replay workspace')).to_be_visible()
     expect(page.get_by_role('heading',name='Carbon Intelligence',exact=True)).to_be_visible()
+    evidence=Path(os.environ.get('BROWSER_EVIDENCE_DIR','browser-evidence'))
+    evidence.mkdir(parents=True,exist_ok=True)
+    page.screenshot(path=str(evidence/'operations-desktop.png'),full_page=True)
     timeline=page.get_by_label('Linked timeline, left and right arrows change selected interval')
     expect(timeline).to_be_visible()
     timeline.focus()
@@ -22,6 +26,7 @@ with sync_playwright() as p:
     assert 'job=analytics' in page.url
     page.get_by_role('button',name='Evidence',exact=True).click()
     expect(page.get_by_text('Lower-decile gain',exact=True)).to_be_visible()
+    page.screenshot(path=str(evidence/'decision-evidence.png'),full_page=True)
     page.get_by_role('button',name='Schedule',exact=True).click()
     page.get_by_label('Reveal retrospective').check()
     expect(page.get_by_text('Later:',exact=False)).to_be_visible()
@@ -70,6 +75,7 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Open navigation menu').click()
     expect(page.locator('.sidebar-nav').get_by_role('link',name='Grid Intelligence')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), 'Whole-page horizontal overflow on mobile'
+    page.screenshot(path=str(evidence/'workloads-mobile.png'),full_page=True)
     assert not errors,errors
     print('BROWSER PASS: linked timeline keyboard navigation, URL selection, evidence and retrospective toggles, replay step/play/pause, seven routes, archive updates, real submit/cancel, persistence and mobile layout')
     browser.close()
