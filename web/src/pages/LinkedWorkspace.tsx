@@ -6,7 +6,7 @@ import {workspace} from "../api/replay";
 const fmt=(n:number|null|undefined,unit="")=>n==null?"—":n.toFixed(1)+unit;
 const clock=(ms:number)=>new Date(ms).toISOString().slice(11,16);
 const full=(ms:number)=>new Date(ms).toISOString().slice(0,16).replace("T"," ")+" UTC";
-const reason=(s:string)=>({EMPIRICAL_GATE_PASSED:"Historical risk gate passed",NONPOSITIVE_TAIL_OR_MEAN:"Retained earliest plan: downside risk",REFERENCE_POLICY:"Earliest feasible reference",OPTIMAL:"Minimum forecast cost",INSUFFICIENT_BLOCKS:"Insufficient historical evidence"}[s]??s.replaceAll("_"," ").toLowerCase());
+const reason=(s:string)=>({EMPIRICAL_GATE_PASSED:"Historical risk gate passed",NONPOSITIVE_TAIL_OR_MEAN:"Retained earliest plan: downside risk",REFERENCE_POLICY:"Earliest feasible reference",OPTIMAL:"Minimum forecast cost",INSUFFICIENT_BLOCKS:"Insufficient historical evidence"}[s]??s.replace(/_/g," ").toLowerCase());
 function windowText(p:Placement|null|undefined){return p?clock(p.start_ms)+"–"+clock(p.end_ms):"Not placed"}
 export default function LinkedWorkspace(){
  const {snapshot,jobs,workers,grid,decision,loading,handleCancel,cancellingId}=useOperations();
