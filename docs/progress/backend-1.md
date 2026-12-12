@@ -15,3 +15,9 @@ Owner: user + ChatGPT coding agent. Branch: feature/scheduling-engine. Scope: en
 
 - Repository preparation and exploratory historical evidence: see PROJECT-REGISTER.md and docs/experiments.
 - First coding checkpoint: four tested Python files under src/carbon/engine, src/carbon/verify and tests/unit; read actual branch head to recover commit. No shared root packaging changes or teammate changes.
+
+## Increment 2 — historical forecasts and queue-wide literal policy
+- Implemented `carbon.grid.forecast.gb_as_of` (read-only SQLite adapter, observed-time cutoff); immutable Forecast/GridSlot; exact fractional interval accounting and independent interval ledger; `carbon.engine.forecast_plan.plan_forecast` returns ForecastDecision wrapping PlannerResponse.
+- Bounded deterministic joint enumeration over generated candidates (not global optimum); preserve verified reference and explicit missing/stale/wrong-zone/unknown-energy/search-budget handling. Guarded mode still retains reference.
+- Re-ran all 20 local unit tests with `PYTHONPATH=src python -m unittest discover -s tests/unit -v`; all passed. Published code blobs match tested files exactly. OR-Tools unavailable in local runtime; no CP-SAT claim. Energy model is additive constant-power only, not complete physical net carbon accounting.
+- Next: risk gate with disjoint mature paired residual episodes, explicit bounded costs and fail-closed unknowns; harden solver, replay and integration. No controller integration verified. PR #1 remains open.
