@@ -1,0 +1,900 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Carbon Paradox API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs": {
+      "get": {
+        "summary": "List Jobs",
+        "operationId": "list_jobs_jobs_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Job"
+                  },
+                  "type": "array",
+                  "title": "Response List Jobs Jobs Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Job",
+        "operationId": "create_job_jobs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/{job_id}": {
+      "get": {
+        "summary": "Get Job",
+        "operationId": "get_job_jobs__job_id__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/{job_id}/cancel": {
+      "post": {
+        "summary": "Cancel Job",
+        "operationId": "cancel_job_jobs__job_id__cancel_post",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/forecast": {
+      "get": {
+        "summary": "Forecast",
+        "operationId": "forecast_forecast_get",
+        "parameters": [
+          {
+            "name": "hours",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 48,
+              "title": "Hours"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ForecastPoint"
+                  },
+                  "title": "Response Forecast Forecast Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/schedule/run": {
+      "post": {
+        "summary": "Run Schedule",
+        "operationId": "run_schedule_schedule_run_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Schedule"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/schedule/current": {
+      "get": {
+        "summary": "Current Schedule",
+        "operationId": "current_schedule_schedule_current_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Schedule"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/schedule/{schedule_id}/explain/{job_id}": {
+      "get": {
+        "summary": "Explain",
+        "operationId": "explain_schedule__schedule_id__explain__job_id__get",
+        "parameters": [
+          {
+            "name": "schedule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Schedule Id"
+            }
+          },
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Explanation"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workers": {
+      "get": {
+        "summary": "Workers",
+        "operationId": "workers_workers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Worker"
+                  },
+                  "type": "array",
+                  "title": "Response Workers Workers Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/metrics/emissions": {
+      "get": {
+        "summary": "Emissions",
+        "operationId": "emissions_metrics_emissions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmissionsMetrics"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/demo/seed": {
+      "post": {
+        "summary": "Seed",
+        "operationId": "seed_demo_seed_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Job"
+                  },
+                  "type": "array",
+                  "title": "Response Seed Demo Seed Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/demo/reset": {
+      "post": {
+        "summary": "Reset",
+        "operationId": "reset_demo_reset_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Candidate": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "worker_id": {
+            "type": "string",
+            "title": "Worker Id"
+          },
+          "emissions_g": {
+            "type": "number",
+            "title": "Emissions G"
+          },
+          "avg_intensity": {
+            "type": "number",
+            "title": "Avg Intensity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "worker_id",
+          "emissions_g",
+          "avg_intensity"
+        ],
+        "title": "Candidate"
+      },
+      "EmissionsMetrics": {
+        "properties": {
+          "total_expected_g": {
+            "type": "number",
+            "title": "Total Expected G"
+          },
+          "total_baseline_g": {
+            "type": "number",
+            "title": "Total Baseline G"
+          },
+          "total_saved_g": {
+            "type": "number",
+            "title": "Total Saved G"
+          },
+          "saved_pct": {
+            "type": "number",
+            "title": "Saved Pct"
+          },
+          "jobs_scheduled": {
+            "type": "integer",
+            "title": "Jobs Scheduled"
+          },
+          "jobs_completed": {
+            "type": "integer",
+            "title": "Jobs Completed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_expected_g",
+          "total_baseline_g",
+          "total_saved_g",
+          "saved_pct",
+          "jobs_scheduled",
+          "jobs_completed"
+        ],
+        "title": "EmissionsMetrics"
+      },
+      "Explanation": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "chosen": {
+            "$ref": "#/components/schemas/Candidate"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/Candidate"
+          },
+          "alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/Candidate"
+            },
+            "type": "array",
+            "title": "Alternatives"
+          },
+          "deadline_slack_min": {
+            "type": "integer",
+            "title": "Deadline Slack Min"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "chosen",
+          "baseline",
+          "alternatives",
+          "deadline_slack_min",
+          "reason"
+        ],
+        "title": "Explanation"
+      },
+      "ForecastPoint": {
+        "properties": {
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts"
+          },
+          "intensity": {
+            "type": "number",
+            "title": "Intensity"
+          },
+          "lower": {
+            "type": "number",
+            "title": "Lower"
+          },
+          "upper": {
+            "type": "number",
+            "title": "Upper"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ts",
+          "intensity",
+          "lower",
+          "upper"
+        ],
+        "title": "ForecastPoint"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Job": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "command": {
+            "type": "string",
+            "title": "Command",
+            "default": "python -c \"print('hello carbon')\""
+          },
+          "duration_min": {
+            "type": "integer",
+            "maximum": 720.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Duration Min"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Deadline"
+          },
+          "power_kw": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Power Kw",
+            "default": 1.0
+          },
+          "cpu": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Cpu",
+            "default": 1
+          },
+          "mem_gb": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Mem Gb",
+            "default": 1.0
+          },
+          "priority": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Priority",
+            "default": 1
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus",
+            "default": "queued"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "worker_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worker Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "duration_min",
+          "deadline",
+          "id",
+          "created_at"
+        ],
+        "title": "Job"
+      },
+      "JobCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "command": {
+            "type": "string",
+            "title": "Command",
+            "default": "python -c \"print('hello carbon')\""
+          },
+          "duration_min": {
+            "type": "integer",
+            "maximum": 720.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Duration Min"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Deadline"
+          },
+          "power_kw": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Power Kw",
+            "default": 1.0
+          },
+          "cpu": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Cpu",
+            "default": 1
+          },
+          "mem_gb": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Mem Gb",
+            "default": 1.0
+          },
+          "priority": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Priority",
+            "default": 1
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "duration_min",
+          "deadline"
+        ],
+        "title": "JobCreate"
+      },
+      "JobStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "scheduled",
+          "running",
+          "completed",
+          "failed",
+          "cancelled"
+        ],
+        "title": "JobStatus"
+      },
+      "Schedule": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduledJob"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "infeasible_job_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Infeasible Job Ids",
+            "default": []
+          },
+          "total_expected_g": {
+            "type": "number",
+            "title": "Total Expected G"
+          },
+          "total_baseline_g": {
+            "type": "number",
+            "title": "Total Baseline G"
+          },
+          "total_saved_g": {
+            "type": "number",
+            "title": "Total Saved G"
+          },
+          "risk_score": {
+            "type": "number",
+            "title": "Risk Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "items",
+          "total_expected_g",
+          "total_baseline_g",
+          "total_saved_g",
+          "risk_score"
+        ],
+        "title": "Schedule"
+      },
+      "ScheduledJob": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "worker_id": {
+            "type": "string",
+            "title": "Worker Id"
+          },
+          "expected_emissions_g": {
+            "type": "number",
+            "title": "Expected Emissions G"
+          },
+          "lower_emissions_g": {
+            "type": "number",
+            "title": "Lower Emissions G"
+          },
+          "upper_emissions_g": {
+            "type": "number",
+            "title": "Upper Emissions G"
+          },
+          "baseline_emissions_g": {
+            "type": "number",
+            "title": "Baseline Emissions G"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "start",
+          "end",
+          "worker_id",
+          "expected_emissions_g",
+          "lower_emissions_g",
+          "upper_emissions_g",
+          "baseline_emissions_g",
+          "reason"
+        ],
+        "title": "ScheduledJob"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Worker": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "cpu_total": {
+            "type": "integer",
+            "title": "Cpu Total"
+          },
+          "mem_total_gb": {
+            "type": "number",
+            "title": "Mem Total Gb"
+          },
+          "cpu_used": {
+            "type": "integer",
+            "title": "Cpu Used",
+            "default": 0
+          },
+          "mem_used_gb": {
+            "type": "number",
+            "title": "Mem Used Gb",
+            "default": 0.0
+          },
+          "status": {
+            "$ref": "#/components/schemas/WorkerStatus",
+            "default": "idle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "cpu_total",
+          "mem_total_gb"
+        ],
+        "title": "Worker"
+      },
+      "WorkerStatus": {
+        "type": "string",
+        "enum": [
+          "idle",
+          "busy",
+          "down"
+        ],
+        "title": "WorkerStatus"
+      }
+    }
+  }
+}
