@@ -9,6 +9,13 @@ def verify(request: PlannerRequest, plan: tuple[Placement, ...], expected_ids: f
     jobs = {j.job_id: j for j in request.jobs}
     workers = {w.worker_id: w for w in request.workers}
     fixed = {p.job_id: p for p in request.fixed_placements}
+    completed = {p.job_id: p for p in request.completed_parents}
+    if (len(completed) != len(request.completed_parents) or set(completed) & jobs.keys()
+            or any(not p.job_id or p.completed_ms > request.now_ms
+                   or len(p.output_sha256) != 64
+                   or any(c not in '0123456789abcdef' for c in p.output_sha256)
+                   for p in request.completed_parents)):
+        fail('INVALID_COMPLETED_PARENT', request.epoch_id)
     by_job = {}
     for p in plan:
         if p.job_id in by_job:
@@ -40,7 +47,10 @@ def verify(request: PlannerRequest, plan: tuple[Placement, ...], expected_ids: f
     for jid, p in by_job.items():
         if jid in jobs:
             for parent in jobs[jid].parent_ids:
-                if parent not in by_job or by_job[parent].end_ms > p.start_ms:
+                if parent in completed:
+                    if completed[parent].completed_ms > p.start_ms:
+                        fail('DEPENDENCY', jid)
+                elif parent not in by_job or by_job[parent].end_ms > p.start_ms:
                     fail('DEPENDENCY', jid)
     # End events precede start events at the same instant: intervals are half-open.
     for wid, w in workers.items():

@@ -49,6 +49,13 @@ class Placement:
     profile_version: str
 
 @dataclass(frozen=True, slots=True)
+class CompletedParent:
+    """Controller-attested validated output, not a future reservation."""
+    job_id: str
+    completed_ms: int
+    output_sha256: str
+
+@dataclass(frozen=True, slots=True)
 class PlannerRequest:
     epoch_id: str
     op_version: int
@@ -63,6 +70,7 @@ class PlannerRequest:
     policy: Policy = 'earliest'
     config_hash: str = ''
     schema_version: int = 1
+    completed_parents: tuple[CompletedParent, ...] = ()
 
 @dataclass(frozen=True, slots=True)
 class Issue:

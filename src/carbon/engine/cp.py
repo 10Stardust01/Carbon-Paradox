@@ -28,10 +28,16 @@ def solve(request, reference, options, timeout_s):
         model.add_exactly_one(variables)
         starts[old.job_id] = sum((p.start_ms-request.now_ms)*v for (p,_),v in zip(row,variables))
         ends[old.job_id] = sum((p.end_ms-request.now_ms)*v for (p,_),v in zip(row,variables))
+    completed = {p.job_id: p.completed_ms for p in request.completed_parents}
     for job in request.jobs:
         if job.job_id in starts:
             for parent in job.parent_ids:
-                model.add(ends[parent] <= starts[job.job_id])
+                if parent in completed:
+                    model.add(completed[parent]-request.now_ms <= starts[job.job_id])
+                elif parent in ends:
+                    model.add(ends[parent] <= starts[job.job_id])
+                else:
+                    return None, None, 'MISSING_PARENT', 0.0
     for worker in request.workers:
         entries = capacity[worker.worker_id]
         # Resource load can increase only at a start. Process endings first.

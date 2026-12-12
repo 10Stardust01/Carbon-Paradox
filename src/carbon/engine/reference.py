@@ -11,8 +11,12 @@ def _key(job):
 def _valid(request):
     js = {j.job_id for j in request.jobs}
     ws = {w.worker_id for w in request.workers}
+    done = {p.job_id for p in request.completed_parents}
     return (request.schema_version == 1 and len(js) == len(request.jobs) and len(ws) == len(request.workers)
-            and all(j.release_ms < j.deadline_ms and set(j.parent_ids) <= js and j.job_id not in j.parent_ids for j in request.jobs)
+            and len(done) == len(request.completed_parents) and not (done & js)
+            and all(p.job_id and p.completed_ms <= request.now_ms and len(p.output_sha256) == 64
+                    and all(c in '0123456789abcdef' for c in p.output_sha256) for p in request.completed_parents)
+            and all(j.release_ms < j.deadline_ms and set(j.parent_ids) <= js | done and j.job_id not in j.parent_ids for j in request.jobs)
             and all(w.cores > 0 and w.memory_mib > 0 for w in request.workers)
             and all(q.duration_ms > 0 and q.cores > 0 and q.memory_mib > 0 and q.worker_id in ws for q in request.profiles)
             and len({p.job_id for p in request.fixed_placements}) == len(request.fixed_placements))
@@ -32,13 +36,14 @@ def _build(r, ids, initial):
     jobs = {j.job_id: j for j in r.jobs}
     workers = {w.worker_id: w for w in r.workers}
     placed = {p.job_id: p for p in initial}
+    completed = {p.job_id: p.completed_ms for p in r.completed_parents}
     pending = set(ids) - placed.keys()
     while pending:
-        ready = [jobs[j] for j in pending if set(jobs[j].parent_ids) <= placed.keys()]
+        ready = [jobs[j] for j in pending if set(jobs[j].parent_ids) <= placed.keys() | completed.keys()]
         if not ready:
             return None
         job = min(ready, key=_key)
-        earliest = max([r.now_ms, job.release_ms] + [placed[x].end_ms for x in job.parent_ids])
+        earliest = max([r.now_ms, job.release_ms] + [completed[x] if x in completed else placed[x].end_ms for x in job.parent_ids])
         candidates = []
         for q in r.profiles:
             w = workers[q.worker_id]
