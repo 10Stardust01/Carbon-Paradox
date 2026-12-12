@@ -78,3 +78,36 @@ def fetch_national(*, timeout_s: float = 8.0) -> CapturedForecast:
     except (OSError,ValueError) as exc:
         raise GridFetchError('NESO request unavailable') from exc
     return normalize(raw,received,url)
+
+
+def normalize_retrospective(raw: bytes, observed_ms: int, source_url: str):
+    """Read actual estimates separately; never fall back to the forecast field."""
+    from carbon.evidence.settlement import ActualSlot, RetrospectiveGrid
+    if not isinstance(raw,bytes) or not raw or len(raw)>MAX_BODY:
+        raise GridFetchError('invalid payload size')
+    try:
+        rows=json.loads(raw,parse_float=Decimal)['data']
+        if not isinstance(rows,list):
+            raise ValueError('invalid rows')
+        slots=[]
+        for row in rows:
+            start,end=_stamp(row['from']),_stamp(row['to'])
+            if start%STEP_MS or end-start!=STEP_MS:
+                raise ValueError('invalid interval')
+            # An unfinished window cannot be a mature label.
+            if end>observed_ms:
+                continue
+            value=row['intensity'].get('actual')
+            if value is not None and type(value) not in (int,Decimal):
+                raise ValueError('invalid actual value')
+            value=Decimal(value) if value is not None else None
+            if value is not None and (not value.is_finite() or value<0):
+                raise ValueError('invalid actual value')
+            slots.append(ActualSlot(start,end,value,observed_ms))
+        slots.sort(key=lambda s:s.start_ms)
+        if any(a.end_ms>b.start_ms for a,b in zip(slots,slots[1:])):
+            raise ValueError('duplicate or overlapping actual')
+        digest=sha256(raw).hexdigest()
+        return RetrospectiveGrid('GB',f'{source_url}#{observed_ms}:{digest}',tuple(slots))
+    except (ValueError,TypeError,KeyError,AttributeError,ArithmeticError,OverflowError) as exc:
+        raise GridFetchError('malformed retrospective payload') from exc
