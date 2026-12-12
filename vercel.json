@@ -1,0 +1,11 @@
+{
+  "framework": null,
+  "buildCommand": "mkdir -p public && cp web/judge.html public/index.html",
+  "outputDirectory": "public",
+  "functions": {
+    "api/schedule.py": {
+      "includeFiles": "{src/carbon/**,docs/experiments/data/national_2026-*.sqlite}",
+      "maxDuration": 30
+    }
+  }
+}
