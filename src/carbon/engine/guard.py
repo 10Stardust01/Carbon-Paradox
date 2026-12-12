@@ -29,6 +29,7 @@ class GuardDecision:
     mean_g: Decimal | None = None
     lower_decile_g: Decimal | None = None
     modeled_change_cost_g: Decimal | None = None
+    adjusted: ForecastDecision | None = None
 
 
 def _valid(episodes, signal, now):
@@ -47,9 +48,17 @@ def _adjust(signal, errors):
         for s, e in zip(signal.slots, errors)))
 
 
+def plan_adjusted(r, signal, proposal, change_cost_g, **search):
+    if not proposal or not _valid(proposal, signal, r.now_ms):
+        raise ValueError("invalid calibration episodes")
+    errors = tuple(sum(col, Decimal(0))/len(proposal) for col in zip(*(e.errors for e in proposal)))
+    return plan_forecast(replace(r, policy='forecast_minimum'), _adjust(signal, errors),
+                         change_cost_g=change_cost_g, **search)
+
+
 def plan_guarded(r: PlannerRequest, signal: Forecast | None,
                  proposal: tuple[ResidualEpisode, ...], authorization: tuple[ResidualEpisode, ...],
-                 *, change_cost_g: Decimal | None = None, **search) -> GuardDecision:
+                 *, change_cost_g: Decimal | None = None, minimum_gain_g=Decimal(0), **search) -> GuardDecision:
     """Freeze one adjusted proposal, then score paired scenarios independently.
 
     change_cost_g is an explicitly assumed per-changed-reservation overhead,
@@ -58,11 +67,14 @@ def plan_guarded(r: PlannerRequest, signal: Forecast | None,
     """
     if r.policy != 'guarded':
         raise ValueError('guard requires guarded policy')
+    if not minimum_gain_g.is_finite() or minimum_gain_g < 0:
+        raise ValueError("minimum gain must be finite and nonnegative")
+    adjusted = None
     literal = plan_forecast(r, signal, **search)
     pids = tuple(e.episode_id for e in proposal)
     aids = tuple(e.episode_id for e in authorization)
     def stop(reason, decision=literal, gains=(), mean=None, tail=None, cost=None):
-        return GuardDecision(decision, False, reason, pids, aids, gains, mean, tail, cost)
+        return GuardDecision(decision, False, reason, pids, aids, gains, mean, tail, cost, adjusted)
     base = literal.planner.reference_plan
     if base is None or literal.literal_grams is None or signal is None:
         return stop('NO_COMPARABLE_REFERENCE')
@@ -72,10 +84,11 @@ def plan_guarded(r: PlannerRequest, signal: Forecast | None,
         return stop('INSUFFICIENT_BLOCKS')
     if not _valid(proposal, signal, r.now_ms) or not _valid(authorization, signal, r.now_ms):
         return stop('INVALID_EPISODES')
-    if set(pids) & set(aids) or max(e.utc_day for e in proposal) >= min(e.utc_day for e in authorization):
+    if (set(pids) & set(aids)
+            or max(e.utc_day for e in proposal) >= min(e.utc_day for e in authorization)
+            or max(e.matured_ms for e in proposal) >= min(e.observed_ms for e in authorization)):
         return stop('EPISODE_LEAKAGE')
-    mean_errors = tuple(sum(col, Decimal(0))/len(proposal) for col in zip(*(e.errors for e in proposal)))
-    adjusted = plan_forecast(replace(r, policy='forecast_minimum'), _adjust(signal, mean_errors), **search)
+    adjusted = plan_adjusted(r, signal, proposal, change_cost_g, **search)
     candidate = adjusted.planner.literal_plan
     if candidate is None:
         return stop('NO_PROPOSAL')
@@ -96,8 +109,8 @@ def plan_guarded(r: PlannerRequest, signal: Forecast | None,
     gains = tuple(gains)
     mean = sum(gains, Decimal(0))/len(gains)
     tail = sorted(gains)[(len(gains)+9)//10-1]
-    if mean <= 0 or tail <= 0:
+    if mean <= 0 or tail <= minimum_gain_g:
         return stop('NONPOSITIVE_TAIL_OR_MEAN', inspected, gains, mean, tail, cost)
     selected = replace(inspected, planner=replace(inspected.planner, selected_plan=candidate,
                        verification=check, status='guarded_authorized'))
-    return GuardDecision(selected, True, 'EMPIRICAL_GATE_PASSED', pids, aids, gains, mean, tail, cost)
+    return GuardDecision(selected, True, 'EMPIRICAL_GATE_PASSED', pids, aids, gains, mean, tail, cost, adjusted)

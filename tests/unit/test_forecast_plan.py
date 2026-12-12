@@ -56,6 +56,7 @@ class ForecastTests(unittest.TestCase):
                 CREATE TABLE national_intensity(window_utc,capture_utc,forecast,actual);
                 INSERT INTO captures VALUES(1,10,'live','national_fw48h'),(2,20,'live','national_fw48h');
                 INSERT INTO national_intensity VALUES(1800,1,30,999),(1800,2,5,999);''')
+            db.close()
             self.assertIsNone(gb_as_of(p,9999))
             self.assertEqual(gb_as_of(p,19999).slots[0].intensity,D(30))
             self.assertEqual(gb_as_of(p,20000).slots[0].intensity,D(5))

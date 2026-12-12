@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
 import sqlite3
+from contextlib import closing
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,7 +31,7 @@ class Forecast:
 
 def gb_as_of(path: Path, now_ms: int) -> Forecast | None:
     """Choose the latest observed forward vintage, not the nominal issue time."""
-    with sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True) as db:
+    with closing(sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True)) as db:
         capture = db.execute('''SELECT capture_utc, observed_utc FROM captures
             WHERE source='live' AND endpoint='national_fw48h' AND observed_utc <= ?
             ORDER BY observed_utc DESC, capture_utc DESC LIMIT 1''', (now_ms // 1000,)).fetchone()

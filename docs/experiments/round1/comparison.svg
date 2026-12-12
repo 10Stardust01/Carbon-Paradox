@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 940" role="img">
+<title>GB replay across five policies. Modeled savings, harmful plans and waiting time.</title>
+<rect width="1100" height="940" fill="#f7f7f2"/>
+<g font-family="Arial, sans-serif" fill="#152d37">
+<text x="34" y="47" font-size="29" font-weight="700">Scheduling trade-offs across 127 GB forecast vintages</text>
+<text x="34" y="78" font-size="16" font-weight="400">November 2026   /   Synthetic workloads   /   10 g per changed reservation in the base case</text>
+<text x="175" y="126" font-size="18" font-weight="700">Net savings · g CO₂</text>
+<text x="34" y="166" font-size="17" font-weight="400">EDF</text>
+<rect x="175" y="151" width="0.0" height="18" fill="#00786a"/>
+<text x="184.0" y="166" font-size="16" font-weight="400">0.0</text>
+<text x="34" y="205" font-size="17" font-weight="400">point</text>
+<rect x="175" y="190" width="74.48286702294875" height="18" fill="#00786a"/>
+<text x="258.48286702294877" y="205" font-size="16" font-weight="400">623.5</text>
+<text x="34" y="244" font-size="17" font-weight="400">adjusted</text>
+<rect x="175" y="229" width="116.5325369380698" height="18" fill="#00786a"/>
+<text x="300.5325369380698" y="244" font-size="16" font-weight="400">975.5</text>
+<text x="34" y="283" font-size="17" font-weight="400">guarded</text>
+<rect x="175" y="268" width="117.18956303049356" height="18" fill="#00786a"/>
+<text x="301.18956303049356" y="283" font-size="16" font-weight="400">981.0</text>
+<text x="34" y="322" font-size="17" font-weight="400">oracle</text>
+<rect x="175" y="307" width="190.0" height="18" fill="#00786a"/>
+<text x="374.0" y="322" font-size="16" font-weight="400">1,590.5</text>
+<text x="480" y="126" font-size="18" font-weight="700">Harmful plans</text>
+<rect x="480" y="151" width="0.0" height="18" fill="#ad482d"/>
+<text x="489.0" y="166" font-size="16" font-weight="400">0</text>
+<rect x="480" y="190" width="190.0" height="18" fill="#ad482d"/>
+<text x="679.0" y="205" font-size="16" font-weight="400">34</text>
+<rect x="480" y="229" width="111.76470588235294" height="18" fill="#ad482d"/>
+<text x="600.7647058823529" y="244" font-size="16" font-weight="400">20</text>
+<rect x="480" y="268" width="5.588235294117647" height="18" fill="#ad482d"/>
+<text x="494.5882352941176" y="283" font-size="16" font-weight="400">1</text>
+<rect x="480" y="307" width="0.0" height="18" fill="#ad482d"/>
+<text x="489.0" y="322" font-size="16" font-weight="400">0</text>
+<text x="785" y="126" font-size="18" font-weight="700">Mean wait · min</text>
+<rect x="785" y="151" width="52.800875273522976" height="18" fill="#485393"/>
+<text x="846.8008752735229" y="166" font-size="16" font-weight="400">30.0</text>
+<rect x="785" y="190" width="190.0" height="18" fill="#485393"/>
+<text x="984.0" y="205" font-size="16" font-weight="400">108.0</text>
+<rect x="785" y="229" width="154.45295404814004" height="18" fill="#485393"/>
+<text x="948.4529540481401" y="244" font-size="16" font-weight="400">87.8</text>
+<rect x="785" y="268" width="91.67396061269146" height="18" fill="#485393"/>
+<text x="885.6739606126914" y="283" font-size="16" font-weight="400">52.1</text>
+<rect x="785" y="307" width="145.30634573304158" height="18" fill="#485393"/>
+<text x="939.3063457330416" y="322" font-size="16" font-weight="400">82.6</text>
+<text x="34" y="390" font-size="23" font-weight="700">Sensitivity of net savings relative to immediate EDF</text>
+<text x="34" y="420" font-size="16" font-weight="400">Percent of baseline grams saved   /   Blue-green indicates savings   /   Rust indicates an increase</text>
+<text x="338" y="459" font-size="17" font-weight="700">point</text>
+<text x="34" y="492" font-size="16" font-weight="400">Base case</text>
+<rect x="300" y="471" width="186" height="31" fill="#168876" opacity="0.20006342307799688"/>
+<text x="344" y="492" font-size="16" font-weight="400">1.16%</text>
+<text x="34" y="526" font-size="16" font-weight="400">4 jobs</text>
+<rect x="300" y="505" width="186" height="31" fill="#168876" opacity="0.07058884254576192"/>
+<text x="344" y="526" font-size="16" font-weight="400">0.12%</text>
+<text x="34" y="560" font-size="16" font-weight="400">2 cores</text>
+<rect x="300" y="539" width="186" height="31" fill="#168876" opacity="0.25301384012524664"/>
+<text x="344" y="560" font-size="16" font-weight="400">1.58%</text>
+<text x="34" y="594" font-size="16" font-weight="400">Tighter deadlines</text>
+<rect x="300" y="573" width="186" height="31" fill="#168876" opacity="0.07593938745311904"/>
+<text x="344" y="594" font-size="16" font-weight="400">0.17%</text>
+<text x="34" y="628" font-size="16" font-weight="400">Both deadlines at 6 h</text>
+<rect x="300" y="607" width="186" height="31" fill="#168876" opacity="0.21855988199491871"/>
+<text x="344" y="628" font-size="16" font-weight="400">1.31%</text>
+<text x="34" y="662" font-size="16" font-weight="400">Half residuals</text>
+<rect x="300" y="641" width="186" height="31" fill="#168876" opacity="0.20006342307799688"/>
+<text x="344" y="662" font-size="16" font-weight="400">1.16%</text>
+<text x="34" y="696" font-size="16" font-weight="400">Double residuals</text>
+<rect x="300" y="675" width="186" height="31" fill="#168876" opacity="0.20006342307799688"/>
+<text x="344" y="696" font-size="16" font-weight="400">1.16%</text>
+<text x="34" y="730" font-size="16" font-weight="400">No change cost</text>
+<rect x="300" y="709" width="186" height="31" fill="#168876" opacity="0.4086429880971215"/>
+<text x="344" y="730" font-size="16" font-weight="400">2.83%</text>
+<text x="34" y="764" font-size="16" font-weight="400">40 g change cost</text>
+<rect x="300" y="743" width="186" height="31" fill="#168876" opacity="0.07849864591961137"/>
+<text x="344" y="764" font-size="16" font-weight="400">0.19%</text>
+<text x="34" y="798" font-size="16" font-weight="400">5 g tail threshold</text>
+<rect x="300" y="777" width="186" height="31" fill="#168876" opacity="0.20006342307799688"/>
+<text x="344" y="798" font-size="16" font-weight="400">1.16%</text>
+<text x="34" y="832" font-size="16" font-weight="400">20 g tail threshold</text>
+<rect x="300" y="811" width="186" height="31" fill="#168876" opacity="0.20006342307799688"/>
+<text x="344" y="832" font-size="16" font-weight="400">1.16%</text>
+<text x="34" y="866" font-size="16" font-weight="400">8 jobs · 2 cores</text>
+<rect x="300" y="845" width="186" height="31" fill="#168876" opacity="0.07058884254576192"/>
+<text x="344" y="866" font-size="16" font-weight="400">0.12%</text>
+<text x="34" y="900" font-size="16" font-weight="400">16 jobs · 4 cores</text>
+<rect x="300" y="879" width="186" height="31" fill="#168876" opacity="0.07058884254576192"/>
+<text x="344" y="900" font-size="16" font-weight="400">0.12%</text>
+<text x="528" y="459" font-size="17" font-weight="700">adjusted</text>
+<rect x="490" y="471" width="186" height="31" fill="#168876" opacity="0.2819596940057514"/>
+<text x="534" y="492" font-size="16" font-weight="400">1.82%</text>
+<rect x="490" y="505" width="186" height="31" fill="#168876" opacity="0.08623542154539701"/>
+<text x="534" y="526" font-size="16" font-weight="400">0.25%</text>
+<rect x="490" y="539" width="186" height="31" fill="#168876" opacity="0.35190496262054527"/>
+<text x="534" y="560" font-size="16" font-weight="400">2.38%</text>
+<rect x="490" y="573" width="186" height="31" fill="#168876" opacity="0.07861497584990647"/>
+<text x="534" y="594" font-size="16" font-weight="400">0.19%</text>
+<rect x="490" y="607" width="186" height="31" fill="#168876" opacity="0.30022349306208296"/>
+<text x="534" y="628" font-size="16" font-weight="400">1.96%</text>
+<rect x="490" y="641" width="186" height="31" fill="#168876" opacity="0.24961997338371195"/>
+<text x="534" y="662" font-size="16" font-weight="400">1.56%</text>
+<rect x="490" y="675" width="186" height="31" fill="#168876" opacity="0.2912660884293598"/>
+<text x="534" y="696" font-size="16" font-weight="400">1.89%</text>
+<rect x="490" y="709" width="186" height="31" fill="#168876" opacity="0.4750673782956269"/>
+<text x="534" y="730" font-size="16" font-weight="400">3.36%</text>
+<rect x="490" y="743" width="186" height="31" fill="#168876" opacity="0.1277062064344411"/>
+<text x="534" y="764" font-size="16" font-weight="400">0.58%</text>
+<rect x="490" y="777" width="186" height="31" fill="#168876" opacity="0.2819596940057514"/>
+<text x="534" y="798" font-size="16" font-weight="400">1.82%</text>
+<rect x="490" y="811" width="186" height="31" fill="#168876" opacity="0.2819596940057514"/>
+<text x="534" y="832" font-size="16" font-weight="400">1.82%</text>
+<rect x="490" y="845" width="186" height="31" fill="#168876" opacity="0.08623542154539701"/>
+<text x="534" y="866" font-size="16" font-weight="400">0.25%</text>
+<rect x="490" y="879" width="186" height="31" fill="#168876" opacity="0.08623542154539701"/>
+<text x="534" y="900" font-size="16" font-weight="400">0.25%</text>
+<text x="718" y="459" font-size="17" font-weight="700">guarded</text>
+<rect x="680" y="471" width="186" height="31" fill="#168876" opacity="0.28323932323899753"/>
+<text x="724" y="492" font-size="16" font-weight="400">1.83%</text>
+<rect x="680" y="505" width="186" height="31" fill="#168876" opacity="0.08375275402884975"/>
+<text x="724" y="526" font-size="16" font-weight="400">0.23%</text>
+<rect x="680" y="539" width="186" height="31" fill="#168876" opacity="0.36232674367976875"/>
+<text x="724" y="560" font-size="16" font-weight="400">2.46%</text>
+<rect x="680" y="573" width="186" height="31" fill="#168876" opacity="0.07314746912603651"/>
+<text x="724" y="594" font-size="16" font-weight="400">0.15%</text>
+<rect x="680" y="607" width="186" height="31" fill="#168876" opacity="0.28963746940522833"/>
+<text x="724" y="628" font-size="16" font-weight="400">1.88%</text>
+<rect x="680" y="641" width="186" height="31" fill="#168876" opacity="0.3137177649763152"/>
+<text x="724" y="662" font-size="16" font-weight="400">2.07%</text>
+<rect x="680" y="675" width="186" height="31" fill="#168876" opacity="0.11328129507784798"/>
+<text x="724" y="696" font-size="16" font-weight="400">0.47%</text>
+<rect x="680" y="709" width="186" height="31" fill="#168876" opacity="0.40945729760918725"/>
+<text x="724" y="730" font-size="16" font-weight="400">2.84%</text>
+<rect x="680" y="743" width="186" height="31" fill="#168876" opacity="0.10653415912073186"/>
+<text x="724" y="764" font-size="16" font-weight="400">0.41%</text>
+<rect x="680" y="777" width="186" height="31" fill="#168876" opacity="0.2709083506277163"/>
+<text x="724" y="798" font-size="16" font-weight="400">1.73%</text>
+<rect x="680" y="811" width="186" height="31" fill="#168876" opacity="0.1819159539519604"/>
+<text x="724" y="832" font-size="16" font-weight="400">1.02%</text>
+<rect x="680" y="845" width="186" height="31" fill="#168876" opacity="0.08375275402884975"/>
+<text x="724" y="866" font-size="16" font-weight="400">0.23%</text>
+<rect x="680" y="879" width="186" height="31" fill="#168876" opacity="0.08375275402884975"/>
+<text x="724" y="900" font-size="16" font-weight="400">0.23%</text>
+<text x="908" y="459" font-size="17" font-weight="700">oracle</text>
+<rect x="870" y="471" width="186" height="31" fill="#168876" opacity="0.42504550826873144"/>
+<text x="914" y="492" font-size="16" font-weight="400">2.96%</text>
+<rect x="870" y="505" width="186" height="31" fill="#168876" opacity="0.10159331827566617"/>
+<text x="914" y="526" font-size="16" font-weight="400">0.37%</text>
+<rect x="870" y="539" width="186" height="31" fill="#168876" opacity="0.5532769321982084"/>
+<text x="914" y="560" font-size="16" font-weight="400">3.99%</text>
+<rect x="870" y="573" width="186" height="31" fill="#168876" opacity="0.10199729183922274"/>
+<text x="914" y="594" font-size="16" font-weight="400">0.38%</text>
+<rect x="870" y="607" width="186" height="31" fill="#168876" opacity="0.45226671195778617"/>
+<text x="914" y="628" font-size="16" font-weight="400">3.18%</text>
+<rect x="870" y="641" width="186" height="31" fill="#168876" opacity="0.42504550826873144"/>
+<text x="914" y="662" font-size="16" font-weight="400">2.96%</text>
+<rect x="870" y="675" width="186" height="31" fill="#168876" opacity="0.42504550826873144"/>
+<text x="914" y="696" font-size="16" font-weight="400">2.96%</text>
+<rect x="870" y="709" width="186" height="31" fill="#168876" opacity="0.5750000000000001"/>
+<text x="914" y="730" font-size="16" font-weight="400">4.84%</text>
+<rect x="870" y="743" width="186" height="31" fill="#168876" opacity="0.15271714144788884"/>
+<text x="914" y="764" font-size="16" font-weight="400">0.78%</text>
+<rect x="870" y="777" width="186" height="31" fill="#168876" opacity="0.42504550826873144"/>
+<text x="914" y="798" font-size="16" font-weight="400">2.96%</text>
+<rect x="870" y="811" width="186" height="31" fill="#168876" opacity="0.42504550826873144"/>
+<text x="914" y="832" font-size="16" font-weight="400">2.96%</text>
+<rect x="870" y="845" width="186" height="31" fill="#168876" opacity="0.10159331827566617"/>
+<text x="914" y="866" font-size="16" font-weight="400">0.37%</text>
+<rect x="870" y="879" width="186" height="31" fill="#168876" opacity="0.10159331827566617"/>
+<text x="914" y="900" font-size="16" font-weight="400">0.37%</text>
+</g></svg>
