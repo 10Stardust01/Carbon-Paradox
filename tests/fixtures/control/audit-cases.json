@@ -1,0 +1,1112 @@
+{
+  "source": "Astra Replay-fixtures.json, f41e8ea. Synthetic input reconstruction; not original task-6.",
+  "cases": {
+    "fits": {
+      "request": {
+        "case": 126,
+        "tasks": [
+          {
+            "id": "backup",
+            "workflow": "baseline",
+            "key": "Database backup",
+            "template": "backup",
+            "mode": "backup",
+            "release": 0,
+            "deadline": 14400,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "analytics",
+            "workflow": "baseline",
+            "key": "Batch analytics",
+            "template": "aggregate",
+            "mode": "aggregate",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 5400,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1.5,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "0-task-1",
+            "workflow": "pair",
+            "key": "0-task-1",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "0-task-2",
+            "workflow": "pair",
+            "key": "0-task-2",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "old",
+            "workflow": "archive",
+            "key": "old",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1,
+            "cancelled": true
+          },
+          {
+            "id": "7-task-6",
+            "workflow": "third",
+            "key": "7-task-6",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          }
+        ]
+      },
+      "expected": {
+        "unresolved": [],
+        "invalid": false,
+        "active": 5
+      }
+    },
+    "exact": {
+      "request": {
+        "case": 126,
+        "tasks": [
+          {
+            "id": "backup",
+            "workflow": "baseline",
+            "key": "Database backup",
+            "template": "backup",
+            "mode": "backup",
+            "release": 0,
+            "deadline": 14400,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "analytics",
+            "workflow": "baseline",
+            "key": "Batch analytics",
+            "template": "aggregate",
+            "mode": "aggregate",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 5400,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1.5,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "0-task-1",
+            "workflow": "pair",
+            "key": "0-task-1",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "0-task-2",
+            "workflow": "pair",
+            "key": "0-task-2",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "old",
+            "workflow": "archive",
+            "key": "old",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1,
+            "cancelled": true
+          },
+          {
+            "id": "7-task-6",
+            "workflow": "third",
+            "key": "7-task-6",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 5400,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          }
+        ]
+      },
+      "expected": {
+        "unresolved": [],
+        "invalid": false,
+        "active": 5
+      }
+    },
+    "too-long": {
+      "request": {
+        "case": 126,
+        "tasks": [
+          {
+            "id": "backup",
+            "workflow": "baseline",
+            "key": "Database backup",
+            "template": "backup",
+            "mode": "backup",
+            "release": 0,
+            "deadline": 14400,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "analytics",
+            "workflow": "baseline",
+            "key": "Batch analytics",
+            "template": "aggregate",
+            "mode": "aggregate",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 5400,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1.5,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "0-task-1",
+            "workflow": "pair",
+            "key": "0-task-1",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "0-task-2",
+            "workflow": "pair",
+            "key": "0-task-2",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "old",
+            "workflow": "archive",
+            "key": "old",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1,
+            "cancelled": true
+          },
+          {
+            "id": "7-task-6",
+            "workflow": "third",
+            "key": "7-task-6",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 5460,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          }
+        ]
+      },
+      "expected": {
+        "unresolved": [
+          "7-task-6"
+        ],
+        "invalid": false,
+        "active": 5
+      }
+    },
+    "cpu": {
+      "request": {
+        "case": 126,
+        "tasks": [
+          {
+            "id": "backup",
+            "workflow": "baseline",
+            "key": "Database backup",
+            "template": "backup",
+            "mode": "backup",
+            "release": 0,
+            "deadline": 14400,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "analytics",
+            "workflow": "baseline",
+            "key": "Batch analytics",
+            "template": "aggregate",
+            "mode": "aggregate",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 5400,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1.5,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "0-task-1",
+            "workflow": "pair",
+            "key": "0-task-1",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "0-task-2",
+            "workflow": "pair",
+            "key": "0-task-2",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "old",
+            "workflow": "archive",
+            "key": "old",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1,
+            "cancelled": true
+          },
+          {
+            "id": "7-task-6",
+            "workflow": "third",
+            "key": "7-task-6",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 2,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          }
+        ]
+      },
+      "expected": {
+        "unresolved": [
+          "7-task-6"
+        ],
+        "invalid": false,
+        "active": 5
+      }
+    },
+    "ram": {
+      "request": {
+        "case": 126,
+        "tasks": [
+          {
+            "id": "backup",
+            "workflow": "baseline",
+            "key": "Database backup",
+            "template": "backup",
+            "mode": "backup",
+            "release": 0,
+            "deadline": 14400,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "analytics",
+            "workflow": "baseline",
+            "key": "Batch analytics",
+            "template": "aggregate",
+            "mode": "aggregate",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 5400,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1.5,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "0-task-1",
+            "workflow": "pair",
+            "key": "0-task-1",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "0-task-2",
+            "workflow": "pair",
+            "key": "0-task-2",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "old",
+            "workflow": "archive",
+            "key": "old",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1,
+            "cancelled": true
+          },
+          {
+            "id": "7-task-6",
+            "workflow": "third",
+            "key": "7-task-6",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 1025,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          }
+        ]
+      },
+      "expected": {
+        "unresolved": [
+          "7-task-6"
+        ],
+        "invalid": false,
+        "active": 5
+      }
+    },
+    "two-cores": {
+      "request": {
+        "case": 126,
+        "tasks": [
+          {
+            "id": "backup",
+            "workflow": "baseline",
+            "key": "Database backup",
+            "template": "backup",
+            "mode": "backup",
+            "release": 0,
+            "deadline": 14400,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "analytics",
+            "workflow": "baseline",
+            "key": "Batch analytics",
+            "template": "aggregate",
+            "mode": "aggregate",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 5400,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1.5,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "0-task-1",
+            "workflow": "pair",
+            "key": "0-task-1",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "0-task-2",
+            "workflow": "pair",
+            "key": "0-task-2",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "old",
+            "workflow": "archive",
+            "key": "old",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1,
+            "cancelled": true
+          },
+          {
+            "id": "7-task-6",
+            "workflow": "third",
+            "key": "7-task-6",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 2,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          }
+        ],
+        "cores": 2,
+        "policy": "earliest"
+      },
+      "expected": {
+        "unresolved": [],
+        "invalid": false,
+        "active": 5
+      }
+    },
+    "atomic": {
+      "request": {
+        "case": 126,
+        "tasks": [
+          {
+            "id": "backup",
+            "workflow": "baseline",
+            "key": "Database backup",
+            "template": "backup",
+            "mode": "backup",
+            "release": 0,
+            "deadline": 14400,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "analytics",
+            "workflow": "baseline",
+            "key": "Batch analytics",
+            "template": "aggregate",
+            "mode": "aggregate",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 5400,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1.5,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "0-task-1",
+            "workflow": "pair",
+            "key": "0-task-1",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "0-task-2",
+            "workflow": "pair",
+            "key": "0-task-2",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "old",
+            "workflow": "archive",
+            "key": "old",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1,
+            "cancelled": true
+          },
+          {
+            "id": "b",
+            "workflow": "third",
+            "key": "b",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "c",
+            "workflow": "third",
+            "key": "c",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          }
+        ]
+      },
+      "expected": {
+        "unresolved": [
+          "b",
+          "c"
+        ],
+        "invalid": false,
+        "active": 6
+      }
+    },
+    "cycle": {
+      "request": {
+        "case": 126,
+        "tasks": [
+          {
+            "id": "b",
+            "workflow": "pair",
+            "key": "b",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [
+              "c"
+            ],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "c",
+            "workflow": "pair",
+            "key": "c",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [
+              "b"
+            ],
+            "priority": "standard",
+            "version": 1
+          }
+        ]
+      },
+      "expected": {
+        "unresolved": [
+          "b",
+          "c"
+        ],
+        "invalid": true,
+        "active": 2
+      }
+    },
+    "empty": {
+      "request": {
+        "case": 126,
+        "tasks": []
+      },
+      "expected": {
+        "unresolved": [],
+        "invalid": false,
+        "active": 0
+      }
+    },
+    "ordering-standard": {
+      "request": {
+        "case": 126,
+        "tasks": [
+          {
+            "id": "a",
+            "workflow": "a",
+            "key": "a",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 1800,
+            "deadline": 5400,
+            "duration": 1800,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "b",
+            "workflow": "b",
+            "key": "b",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 6000,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          }
+        ]
+      },
+      "expected": {
+        "unresolved": [
+          "b"
+        ],
+        "invalid": false,
+        "active": 2
+      }
+    },
+    "ordering-urgent": {
+      "request": {
+        "case": 126,
+        "tasks": [
+          {
+            "id": "a",
+            "workflow": "a",
+            "key": "a",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 1800,
+            "deadline": 5400,
+            "duration": 1800,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "b",
+            "workflow": "b",
+            "key": "b",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 6000,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "urgent",
+            "version": 1
+          }
+        ]
+      },
+      "expected": {
+        "unresolved": [],
+        "invalid": false,
+        "active": 2
+      }
+    },
+    "foreign-parent": {
+      "request": {
+        "case": 126,
+        "tasks": [
+          {
+            "id": "a",
+            "workflow": "a",
+            "key": "a",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [
+              "z"
+            ],
+            "priority": "urgent",
+            "version": 1
+          },
+          {
+            "id": "z",
+            "workflow": "z",
+            "key": "z",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          }
+        ]
+      },
+      "expected": {
+        "unresolved": [
+          "a"
+        ],
+        "invalid": true,
+        "active": 2
+      }
+    },
+    "ledger": {
+      "request": {
+        "case": 5,
+        "tasks": [
+          {
+            "id": "backup",
+            "workflow": "baseline",
+            "key": "Database backup",
+            "template": "backup",
+            "mode": "backup",
+            "release": 0,
+            "deadline": 14400,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "analytics",
+            "workflow": "baseline",
+            "key": "Batch analytics",
+            "template": "aggregate",
+            "mode": "aggregate",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 5400,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1.5,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          }
+        ]
+      },
+      "expected": {
+        "unresolved": [],
+        "invalid": false,
+        "active": 2
+      }
+    },
+    "negative": {
+      "request": {
+        "case": 100,
+        "tasks": [
+          {
+            "id": "backup",
+            "workflow": "baseline",
+            "key": "Database backup",
+            "template": "backup",
+            "mode": "backup",
+            "release": 0,
+            "deadline": 14400,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          },
+          {
+            "id": "analytics",
+            "workflow": "baseline",
+            "key": "Batch analytics",
+            "template": "aggregate",
+            "mode": "aggregate",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 5400,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1.5,
+            "parents": [],
+            "priority": "standard",
+            "version": 1
+          }
+        ]
+      },
+      "expected": {
+        "unresolved": [],
+        "invalid": false,
+        "active": 2
+      }
+    },
+    "all-cancelled": {
+      "request": {
+        "case": 126,
+        "tasks": [
+          {
+            "id": "a",
+            "workflow": "w",
+            "key": "a",
+            "template": "gzip",
+            "mode": "gzip:single",
+            "release": 0,
+            "deadline": 21600,
+            "duration": 3600,
+            "cores": 1,
+            "memory": 128,
+            "energy": 1,
+            "parents": [],
+            "priority": "standard",
+            "version": 1,
+            "cancelled": true
+          }
+        ]
+      },
+      "expected": {
+        "unresolved": [],
+        "invalid": false,
+        "active": 0
+      }
+    }
+  }
+}

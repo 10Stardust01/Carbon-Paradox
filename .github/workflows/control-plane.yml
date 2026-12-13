@@ -1,7 +1,7 @@
 name: Integrated control plane
 on:
   push:
-    branches: [integration/full-control-plane]
+    branches: [integration/full-control-plane, integration/astra-audit]
 permissions:
   contents: read
 jobs:
@@ -25,5 +25,10 @@ jobs:
           python scripts/serve_replay.py > /tmp/carbon-server.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           python tests/browser/control_plane.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-evidence
+          path: browser-evidence/
       - if: failure()
         run: cat /tmp/carbon-server.log || true

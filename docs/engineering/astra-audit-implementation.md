@@ -1,0 +1,5 @@
+# Independent audit implementation
+Astra review baseline: f41e8ea328754641bbf55c6829b9211be06d2c2e. Verified repository HEAD and production control alias match this SHA; Vercel dpl_4neVHpW3kt4AX4TPQ37Wu38cZV1F READY. Original judge project excluded. Work on integration/astra-audit, no deployment or alias changes without separate authorization.
+I0: reconstruct 15 synthetic request fixtures from the supplied review; assert valid cohort states and case 5 gross/net costs; record invalid graph cases separately as desired I1 behavior. These are not the original user's local task-6 payload. Preserve all frozen benchmark files and planner policies.
+Previous branch CI 48977189916 passed 64 tests, build and browser tests. New I0 CI must be checked before closing the increment. Rendered before/after review, full acceptance matrix, reproducibility and release checks remain open.
+Sequence I0 baseline → I1 admission explanations → I2 ledger → I3 workspace identity/time → I4 composer → I5 canvas → I6 evidence/grid → I7 verification. I8 optional admission research; I9 separate controller.
