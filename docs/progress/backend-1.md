@@ -1,16 +1,28 @@
 # Backend 1 — engineering continuation checkpoint
 
-Owner: user and ChatGPT coding agent. Initial branch: `feature/scheduling-engine`. Scope: `src/carbon/{engine,verify,grid,evidence,replay}` and associated tests. Keep pure planner independent of FastAPI, SQLite and React.
+Owner: user + ChatGPT coding agent. Branch: feature/scheduling-engine. Scope: engine, verify, grid, evidence, replay and associated tests.
 
 ## Latest checkpoint — 2026-12-12 IST
 
-- Observed code baseline: `60e49962847c69f3fbd915a6eb8f1c86567eb191`. No application code observed in repository at that point; branch existed at same commit as main.
-- Completed preparation: research, archive datasets and hashes, planning documents, three-person kickoff contract and repository setup.
-- Pending: Python package/dependency setup coordinated with Backend 2, immutable planner models, reference policy, verifier, fixtures, tests, grid adapter, CP-SAT, guarded policy, settlement and replay. No implemented scheduler or passing application tests are claimed.
-- Tests executed in this checkpoint: none; previous experimental reproductions are documented in project register. Run committed research scripts before relying on numbers.
-- Dependency: review `docs/KICKOFF-AGREEMENT.md` and `docs/architecture/scheduling.md` for canonical interface and policy. Backend 2 owns controller/domain/wire and can work against a temporary adapter.
-- Next concrete task: inspect current branches, establish our package interfaces and deterministic tiny earliest-feasible scheduling fixtures; test release/deadline, DAG, capacity, immutability and failure paths. Make incremental commit and report tests. Respect competition build rules.
+- Started from main 5fc4fe344a0d21a365e521fd38187c0d6d5d7de0. Other developers' modules untouched.
+- Implemented immutable Python planner types, deterministic earliest-feasible reference using atomic workflow admission and committed/fixed reservation protection, and independent exact-time CPU/memory, dependency, mode, profile and deadline checks.
+- Interface: import PlannerRequest, Job, Worker, Profile, Placement from carbon.engine.models; call carbon.engine.reference.plan_reference(request). The result echoes epoch/version/namespace, includes admissions, reference and selected placements, verification issues and explicit unresolved states. Backend 2 converts its own domain state; no persistence/API import. See models.py for the actual first-slice signature. Profiles must be prefiltered for input identity/locality. Missing advanced policy returns explicit reference fallback; no carbon result.
+- Tests: local container Python 3.13.5, PYTHONPATH=src python -m unittest discover -s tests/unit -v; 12/12 passed. Git blobs for the four Python files exactly match the locally tested SHA-1 values. Not yet tested on target Python 3.12 or integrated controller.
+- Limitations: heuristic reference only, not exhaustive admission; no CP-SAT, carbon ledger, forecast adapter, guard, scenario evidence, bounded search, full mode/energy metadata or replay yet. Completed parents must be represented in the snapshot for this first slice; coordinate proper completed-parent facts with Backend 2. No declaration of proof of infeasibility. Need broader property tests and validation hardening.
+- Next: typed grid forecast boundary and exact overlap carbon accounting; implement bounded joint forecast-minimum solver, independent ledger, then guard and historical replay. Expand contract additively, coordinate shared types and packaging with Backend 2. Check branch heads and integrate small tested increments.
 
-## Session log
+## Session history
 
-Append entries only after meaningful changes. Include timestamp, branch/commit (or pending changes), files, behavior, commands and exact results, issues, contract changes and next action. Record unmerged work and how to recover it; do not write secrets. Update current checkpoint above to keep fresh-chat reads short. Use actual Git history when it disagrees with stale notes.
+- Repository preparation and exploratory historical evidence: see PROJECT-REGISTER.md and docs/experiments.
+- First coding checkpoint: four tested Python files under src/carbon/engine, src/carbon/verify and tests/unit; read actual branch head to recover commit. No shared root packaging changes or teammate changes.
+
+## Increment 2 — historical forecasts and queue-wide literal policy
+- Implemented `carbon.grid.forecast.gb_as_of` (read-only SQLite adapter, observed-time cutoff); immutable Forecast/GridSlot; exact fractional interval accounting and independent interval ledger; `carbon.engine.forecast_plan.plan_forecast` returns ForecastDecision wrapping PlannerResponse.
+- Bounded deterministic joint enumeration over generated candidates (not global optimum); preserve verified reference and explicit missing/stale/wrong-zone/unknown-energy/search-budget handling. Guarded mode still retains reference.
+- Re-ran all 20 local unit tests with `PYTHONPATH=src python -m unittest discover -s tests/unit -v`; all passed. Published code blobs match tested files exactly. OR-Tools unavailable in local runtime; no CP-SAT claim. Energy model is additive constant-power only, not complete physical net carbon accounting.
+- Next: risk gate with disjoint mature paired residual episodes, explicit bounded costs and fail-closed unknowns; harden solver, replay and integration. No controller integration verified. PR #1 remains open.
+
+## Increment 3 — independent empirical risk gate
+- `carbon.engine.guard.plan_guarded(request, signal, proposal, authorization, change_cost_g=Decimal(...))` wraps the literal forecast policy, freezes one mean-residual-adjusted candidate, verifies feasibility, and independently computes complete paired plan gains. Requires separate chronological proposal and authorization days, labels matured before decision, correct zone, unique day/episode IDs, minimum 20 authorization days, explicit nonnegative modeled change cost, positive mean and positive empirical lower decile. Failure retains reference.
+- Six synthetic guard tests plus previous 20 passed locally (26 total). Source and test blobs verified against tested hashes. This is not yet an archive-driven guard benchmark: callers must supply matched residual vectors and appropriate cost assumptions. No calibrated probability guarantee, no measured overhead, no energy uncertainty range or net-cost proposal optimization yet. Guard proposal currently minimizes adjusted gross carbon, then tests modeled change cost. OR-Tools absent locally. Controller not integrated.
+- Latest next action: implement archive-backed mature residual episode extraction with provider/lead matching and chronological cutoff, run actual paired replay, then improve candidate search/CP-SAT and energy-bound handling. Reconcile latest team branches before changing shared contracts.
