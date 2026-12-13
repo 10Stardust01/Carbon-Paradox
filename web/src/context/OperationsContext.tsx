@@ -217,6 +217,8 @@ export function OperationsProvider({ children }: { children: ReactNode }) {
 
   const schedulerStatus = useMemo<SchedulerStatusInfo>(() => {
     if (loading && !snapshot) return { label: "Syncing", tone: "neutral" };
+    if (snapshot?.coverage?.state === "idle") return { label: "Idle", tone: "neutral" };
+    if (snapshot?.coverage?.unresolved) return { label: `${snapshot.coverage.reserved}/${snapshot.coverage.active} reserved`, tone: "warn" };
     if (issueCount > 0 || (decision && !decision.verification.passed)) {
       return { label: "Verification issue", tone: "warn" };
     }

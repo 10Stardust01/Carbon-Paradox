@@ -25,6 +25,7 @@ jobs:
           python scripts/serve_replay.py > /tmp/carbon-server.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           python tests/browser/control_plane.py
+          python tests/browser/admission_review.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

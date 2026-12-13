@@ -125,7 +125,6 @@ def snapshot(body):
     def gain(b,c): return b-c if b is not None and c is not None else None
     baseline=cost(ref,raw); chosen=cost(selected,raw); saved=gain(baseline,chosen)
     admissions=[dict(workflow_id=a.workflow_id,state=a.status,strategy='edf_insert_rebuild',engine_code=a.reason,atomic=True,task_ids=list(a.task_ids),blockers=[asdict(b) for b in a.blockers]) for a in plan.admissions]
-    by_workflow={a['workflow_id']:a for a in admissions}
     for row in rows:
         if row['state']=='cancelled': continue
         p=picked.get(row['job_id'])
@@ -172,6 +171,8 @@ def snapshot(body):
     checks=dict(scope='admitted_only',expected_ids=checked_ids,checked=len(checked_ids),passed=checked if checked_ids else None,issues=[asdict(i) for i in plan.verification.issues])
     if not jobs:
         decision.update(status='idle',reason='NO_ACTIVE_WORK',reference_grams=None,selected_grams=None,literal_grams=None,saved_grams=None,saved_pct=None,authorized=None)
+    if jobs and not picked:
+        decision.update(reference_grams=None,selected_grams=None,literal_grams=None,saved_grams=None,saved_pct=None,authorized=None)
     selection=dict(disposition='idle' if not jobs else 'no_admitted_work' if not picked else 'kept_reference' if ref==selected else 'selected_alternative',cohort_size=len(picked),reason=decision['reason'],policy=policy)
     return dict(schema_version=2,mode='historical_replay',coverage=dict(active=len(jobs),reserved=len(picked),unresolved=len(jobs)-len(picked),cancelled=len(cancelled),state=state),admissions=admissions,checks=checks,selection=selection,epoch_id=epoch,op_version=version,event_cursor=version,namespace='replay',zone='GB',now_ms=now,
         jobs=rows,workers=[worker],grid=dict(zone='GB',capture_id=raw.capture_id,observed_at=iso(now),observed_ms=now,

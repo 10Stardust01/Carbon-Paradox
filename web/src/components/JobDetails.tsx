@@ -1,3 +1,5 @@
+import AdmissionEvidence from "./AdmissionEvidence";
+import {useOperations} from "../context/OperationsContext";
 import { useEffect, useState } from "react";
 import { ApiRequestError, type DecisionDetail, type JobState, type Worker, type WorkflowJob } from "../api/types";
 
@@ -31,6 +33,7 @@ export default function JobDetails({
   onCancel,
   cancellingId,
 }: JobDetailsProps) {
+  const {snapshot}=useOperations();
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [cancelReason, setCancelReason] = useState("Operator cancelled");
   const [cancelErr, setCancelErr] = useState("");
@@ -88,7 +91,8 @@ export default function JobDetails({
         </div>
       </div>
 
-      {job.reason && (
+      <AdmissionEvidence snapshot={snapshot} job={job}/>
+      {job.reason && job.state!=="unresolved" && (
         <div className={job.state === "declined" || job.state === "failed" ? "error" : "inline-warn"} role="status">
           <strong>Status note:</strong> {job.reason}
         </div>
