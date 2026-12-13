@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Control v2 admission projection (additive I1)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "mode",
+    "coverage",
+    "admissions",
+    "checks",
+    "selection"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "mode": {
+      "const": "historical_replay"
+    },
+    "coverage": {
+      "type": "object",
+      "required": [
+        "active",
+        "reserved",
+        "unresolved",
+        "cancelled",
+        "state"
+      ],
+      "properties": {
+        "active": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reserved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unresolved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cancelled": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "admissions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "workflow_id",
+          "state",
+          "task_ids",
+          "atomic",
+          "blockers"
+        ],
+        "properties": {
+          "workflow_id": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "admitted",
+              "unresolved"
+            ]
+          },
+          "task_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "atomic": {
+            "const": true
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "proof",
+                "job_id",
+                "phase"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "proof": {
+                  "enum": [
+                    "necessary_condition",
+                    "scoped_layout",
+                    "search_observation"
+                  ]
+                },
+                "job_id": {
+                  "type": "string"
+                },
+                "phase": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "required": [
+        "scope",
+        "expected_ids",
+        "checked",
+        "passed"
+      ],
+      "properties": {
+        "scope": {
+          "const": "admitted_only"
+        },
+        "expected_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "checked": {
+          "type": "integer"
+        },
+        "passed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "required": [
+        "disposition",
+        "cohort_size",
+        "reason",
+        "policy"
+      ]
+    }
+  }
+}

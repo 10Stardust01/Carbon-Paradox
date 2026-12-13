@@ -86,10 +86,26 @@ class Verification:
     issues: tuple[Issue, ...] = ()
 
 @dataclass(frozen=True, slots=True)
+class AdmissionBlocker:
+    """Necessary condition or a scoped search observation; never a global feasibility claim."""
+    code: str
+    proof: str
+    job_id: str
+    worker_id: str | None = None
+    required: int | None = None
+    available: int | None = None
+    unit: str | None = None
+    blocking_ids: tuple[str, ...] = ()
+    actions: tuple[str, ...] = ()
+    phase: str = ''
+
+@dataclass(frozen=True, slots=True)
 class Admission:
     workflow_id: str
     status: Literal['admitted', 'unresolved']
     reason: str = ''
+    task_ids: tuple[str, ...] = ()
+    blockers: tuple[AdmissionBlocker, ...] = ()
 
 @dataclass(frozen=True, slots=True)
 class PlannerResponse:

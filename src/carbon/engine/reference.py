@@ -1,6 +1,8 @@
 """Deterministic carbon-blind reference. A failed heuristic is not a proof."""
 from carbon.engine.models import Admission, Issue, Placement, PlannerRequest, PlannerResponse, Verification
 from carbon.verify.feasibility import verify
+from carbon.engine.diagnostics import explain_failed_job
+from carbon.engine.models import AdmissionBlocker
 
 _PRIORITY = {'urgent': 0, 'standard': 1, 'batch': 2}
 
@@ -32,7 +34,7 @@ def _fits(p, placements, worker):
     return True
 
 
-def _build(r, ids, initial):
+def _build(r, ids, initial, trace=None, phase=''):
     jobs = {j.job_id: j for j in r.jobs}
     workers = {w.worker_id: w for w in r.workers}
     placed = {p.job_id: p for p in initial}
@@ -41,6 +43,8 @@ def _build(r, ids, initial):
     while pending:
         ready = [jobs[j] for j in pending if set(jobs[j].parent_ids) <= placed.keys() | completed.keys()]
         if not ready:
+            if trace is not None:
+                trace.append(AdmissionBlocker('SEARCH_INCONCLUSIVE','search_observation',min(pending),actions=('inspect_dependencies',),phase=phase))
             return None
         job = min(ready, key=_key)
         earliest = max([r.now_ms, job.release_ms] + [completed[x] if x in completed else placed[x].end_ms for x in job.parent_ids])
@@ -59,6 +63,7 @@ def _build(r, ids, initial):
                     candidates.append(p)
                     break
         if not candidates:
+            if trace is not None: trace.extend(explain_failed_job(r,job,tuple(placed.values()),phase))
             return None
         placed[job.job_id] = min(candidates, key=lambda p: (p.end_ms, p.start_ms, p.worker_id, p.mode_id, p.profile_version))
         pending.remove(job.job_id)
@@ -90,14 +95,15 @@ def plan_reference(r: PlannerRequest) -> PlannerResponse:
     admissions = []
     for wf, group in sorted(groups.items(), key=lambda item: min((_PRIORITY.get(j.priority, 1), j.deadline_ms, j.job_id) for j in item[1])):
         wanted = accepted | {j.job_id for j in group}
-        candidate = _build(r, wanted, plan)  # try insertion, preserving earlier reservations
+        trace=[]
+        candidate = _build(r, wanted, plan, trace, 'insertion')  # try insertion, preserving earlier reservations
         if candidate is None:
-            candidate = _build(r, wanted, r.fixed_placements)  # deterministic joint rebuild
+            candidate = _build(r, wanted, r.fixed_placements, trace, 'rebuild')  # deterministic joint rebuild
         if candidate is None:
-            admissions.append(Admission(wf, 'unresolved', 'NO_HEURISTIC_WITNESS'))
+            admissions.append(Admission(wf, 'unresolved', 'NO_HEURISTIC_WITNESS', tuple(sorted(j.job_id for j in group)), tuple(trace)))
         else:
             accepted, plan = wanted, candidate
-            admissions.append(Admission(wf, 'admitted'))
+            admissions.append(Admission(wf, 'admitted', task_ids=tuple(sorted(j.job_id for j in group))))
     check = verify(r, plan, frozenset(accepted))
     status = 'feasible' if all(a.status == 'admitted' for a in admissions) else 'partial_admission'
     if r.policy != 'earliest':

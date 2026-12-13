@@ -239,7 +239,15 @@ export interface DecisionDetail {
   modeled_change_cost_g?: number | null;
 }
 
+export interface AdmissionBlocker {code:string;proof:string;job_id:string;worker_id?:string|null;required?:number|null;available?:number|null;unit?:string|null;blocking_ids:string[];actions:string[];phase:string}
+export interface WorkflowAdmission {workflow_id:string;state:string;strategy:string;engine_code:string;atomic:boolean;task_ids:string[];blockers:AdmissionBlocker[]}
 export interface OperationsSnapshot {
+  schema_version?:number;
+  mode?:string;
+  coverage?:{active:number;reserved:number;unresolved:number;cancelled:number;state:string};
+  admissions?:WorkflowAdmission[];
+  checks?:{scope:string;expected_ids:string[];checked:number;passed:boolean|null;issues:VerificationIssue[]};
+  selection?:{disposition:string;cohort_size:number;reason:string;policy:Policy};
   epoch_id: string;
   op_version: number;
   event_cursor: number;

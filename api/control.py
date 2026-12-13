@@ -34,6 +34,27 @@ def default_tasks():
       dict(id='backup',workflow='baseline',key='Database backup',template='backup',mode='backup',release=0,deadline=14400,duration=3600,cores=1,memory=128,energy=1,parents=[],priority='standard',version=1),
       dict(id='analytics',workflow='baseline',key='Batch analytics',template='aggregate',mode='aggregate',release=0,deadline=21600,duration=5400,cores=1,memory=128,energy=1.5,parents=[],priority='standard',version=1)]
 
+class InvalidDependency(ValueError):
+    def __init__(self,job_id,parent_id,detail,path=()):
+        super().__init__(detail)
+        self.payload=dict(code='INVALID_DEPENDENCY',message=detail,field_path='tasks.parents',job_id=job_id,parent_id=parent_id,path=list(path))
+
+def validate_dependencies(jobs):
+    by_id={j.job_id:j for j in jobs}
+    for j in jobs:
+        for p in j.parent_ids:
+            if p==j.job_id:raise InvalidDependency(j.job_id,p,'A task cannot depend on itself',[j.job_id,p])
+            if p not in by_id:raise InvalidDependency(j.job_id,p,'Parent is absent or cancelled',[j.job_id,p])
+            if by_id[p].workflow_id!=j.workflow_id:raise InvalidDependency(j.job_id,p,'Replay dependencies must stay within one workflow',[j.job_id,p])
+    seen=set();path=[]
+    def visit(j):
+        if j in path:raise InvalidDependency(j,j,'Circular dependency',path[path.index(j):]+[j])
+        if j in seen:return
+        path.append(j)
+        for p in by_id[j].parent_ids:visit(p)
+        path.pop();seen.add(j)
+    for j in by_id:visit(j)
+
 def snapshot(body):
     if not isinstance(body,dict): raise ValueError('Expected an object')
     fit,auth,test=archive()
@@ -84,10 +105,10 @@ def snapshot(body):
             state='cancelled' if is_cancelled else 'submitted',release=iso(start+rel*1000),deadline=iso(start+dl*1000),
             created_at=t.get('created_at'),submitted_release=t.get('submitted_release'),submitted_deadline=t.get('submitted_deadline'),parents=parents,allowed_modes=[mode],max_runtime_s=dur,cores=cpu,memory_mib=ram,
             version=tv,worker_id=None,mode_id=None,reason=t.get('cancel_reason') if is_cancelled else None))
-    if any(not set(j.parent_ids)<=ids-cancelled for j in jobs): raise ValueError('Active task depends on an absent or cancelled task')
+    validate_dependencies(jobs)
     epoch=sha256(json.dumps(body,sort_keys=True,separators=(',',':')).encode()).hexdigest()[:16]
     req=PlannerRequest(epoch,version,'replay',now,'GB',tuple(jobs),(Worker('worker-1','GB',cores,memory),),tuple(profiles),policy=policy)
-    out=plan_epoch(req,raw,proposal=fit_e,authorization=auth_e,change_cost_g=fee,minimum_gain_g=margin,step_ms=STEP)
+    out=plan_epoch(req,raw,proposal=fit_e,authorization=auth_e,change_cost_g=fee,minimum_gain_g=margin,step_ms=STEP) if jobs else plan_epoch(replace(req,policy='earliest'))
     plan=out.planner; g=out.guard
     ref=plan.reference_plan; selected=plan.selected_plan
     old={p.job_id:p for p in ref or ()}
@@ -103,11 +124,13 @@ def snapshot(body):
                     reference_emissions_g=float(placement_grams(req,old[p.job_id],raw))) for p in ps]
     def gain(b,c): return b-c if b is not None and c is not None else None
     baseline=cost(ref,raw); chosen=cost(selected,raw); saved=gain(baseline,chosen)
+    admissions=[dict(workflow_id=a.workflow_id,state=a.status,strategy='edf_insert_rebuild',engine_code=a.reason,atomic=True,task_ids=list(a.task_ids),blockers=[asdict(b) for b in a.blockers]) for a in plan.admissions]
+    by_workflow={a['workflow_id']:a for a in admissions}
     for row in rows:
         if row['state']=='cancelled': continue
         p=picked.get(row['job_id'])
         row.update(state='reserved' if p else 'unresolved',worker_id=p.worker_id if p else None,
-            mode_id=p.mode_id if p else None,reason=None if p else 'No verified admission witness')
+            mode_id=p.mode_id if p else None,reason=None if p else 'No verified admission witness',admission_ref=row['workflow_id'])
     decision=dict(decision_id=epoch,epoch_id=epoch,op_version=version,namespace='replay',zone='GB',policy=policy,
         status=plan.status,method=plan.method,optimal=bool((policy=='forecast_minimum' and out.forecast and out.forecast.candidate_set_complete) or (g and g.authorized and g.adjusted and g.adjusted.candidate_set_complete)),
         reason=out.reason,capture_id=raw.capture_id,created_at=iso(now),reference_plan=placements(ref),
@@ -143,7 +166,14 @@ def snapshot(body):
                 c=cost(ps,hindsight)
                 comparison.append(dict(policy=label,retrospective_g=c,saved_g=gain(actual_base,c),forecast_g=cost(ps,raw),
                     mean_wait_min=sum((p.start_ms-next(j.release_ms for j in jobs if j.job_id==p.job_id))/60000 for p in ps)/len(ps)))
-    return dict(epoch_id=epoch,op_version=version,event_cursor=version,namespace='replay',zone='GB',now_ms=now,
+    checked_ids=sorted(old)
+    checked=bool(jobs and checked_ids and plan.verification.passed and set(checked_ids)==set(picked))
+    state='idle' if not jobs else 'failed' if not plan.verification.passed else 'full' if len(picked)==len(jobs) else 'partial' if picked else 'unresolved'
+    checks=dict(scope='admitted_only',expected_ids=checked_ids,checked=len(checked_ids),passed=checked if checked_ids else None,issues=[asdict(i) for i in plan.verification.issues])
+    if not jobs:
+        decision.update(status='idle',reason='NO_ACTIVE_WORK',reference_grams=None,selected_grams=None,literal_grams=None,saved_grams=None,saved_pct=None,authorized=None)
+    selection=dict(disposition='idle' if not jobs else 'no_admitted_work' if not picked else 'kept_reference' if ref==selected else 'selected_alternative',cohort_size=len(picked),reason=decision['reason'],policy=policy)
+    return dict(schema_version=2,mode='historical_replay',coverage=dict(active=len(jobs),reserved=len(picked),unresolved=len(jobs)-len(picked),cancelled=len(cancelled),state=state),admissions=admissions,checks=checks,selection=selection,epoch_id=epoch,op_version=version,event_cursor=version,namespace='replay',zone='GB',now_ms=now,
         jobs=rows,workers=[worker],grid=dict(zone='GB',capture_id=raw.capture_id,observed_at=iso(now),observed_ms=now,
         unit='gCO2/kWh',quality='ok',slots=slots),decision=decision,comparison=comparison,case=case,
         case_count=len(test),authorization_days=len(auth_e),fit_days=len(fit_e))
@@ -183,6 +213,8 @@ class handler(BaseHTTPRequestHandler):
             n=int(self.headers.get('Content-Length','0'))
             if not 0<n<=65536: raise ValueError('Invalid body size')
             self.reply(200,snapshot(json.loads(self.rfile.read(n))))
+        except InvalidDependency as e:
+            self.reply(422,e.payload)
         except (ValueError,TypeError,KeyError) as e:
             self.reply(400,{'code':'INVALID_WORKSPACE','message':str(e)})
         except Exception as e:
